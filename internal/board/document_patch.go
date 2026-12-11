@@ -33,7 +33,7 @@ func (d *Documents) Patch(id, expected string, patch []byte, preserveRowOrder bo
 		return result, err
 	}
 	replacement := doc.trackReplacement(current, patched.Content, false)
-	if err := d.commitUpdate(scope, index, doc, replacement); err != nil {
+	if err := d.commitUpdate(scope, index, doc, current, replacement); err != nil {
 		return result, err
 	}
 	return UpdateResult{

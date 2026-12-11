@@ -1,0 +1,4 @@
+changed_at,principal,action,id,name,format,schemaId,scope,status,previous_status,changed_fields,characters_changed
+2026-01-01T12:00:00Z,human:owner,create,29b4dd81-af57-4c98-b3f0-ff0bf66da7bb,review-notes,md,,topic:testing,draft,,,2
+2026-01-01T12:01:00Z,human:owner,update,29b4dd81-af57-4c98-b3f0-ff0bf66da7bb,review-notes,md,,topic:testing,approved,draft,"[""status""]",0
+2026-01-01T12:02:00Z,agent:testing,delete,29b4dd81-af57-4c98-b3f0-ff0bf66da7bb,review-notes,md,,topic:testing,approved,,,2

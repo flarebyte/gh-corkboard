@@ -5,7 +5,7 @@ _proseNotes: [
 		name:  "board.access"
 		title: "Identity and access policy"
 		markdown: #"""
-			Every board command requires a global `--as <principal>` selector before the command. Principals are `human:<id>`, `agent:<id>`, or `skill:<id>`. The CLI checks registration and resolves the principal's role through `index/access.json`. Help and version output are available without a principal. On first initialization, the supplied human becomes the first administrator. On an existing board, `init` requires an administrator. A missing or damaged policy on an existing board blocks access and leaves the board intact for operator inspection. A repeated `init` cannot claim that board.
+			Board commands other than `audit log` require a global `--as <principal>` selector before the command. Principals are `human:<id>`, `agent:<id>`, or `skill:<id>`. The CLI checks registration and resolves the principal's role through `index/access.json`. Help and version output are available without a principal. On first initialization, the supplied human becomes the first administrator. On an existing board, `init` requires an administrator. A missing or damaged policy on an existing board blocks commands that check the policy and leaves the board intact for operator inspection. A repeated `init` cannot claim that board.
 
 			The policy is plaintext JSON validated against a built-in version-1 schema. Each principal entry has an ID and an optional role. After schema validation, the CLI resolves an omitted `role` to `member`. An explicit role must be valid and non-null. Check unique principal and topic IDs, one grant per scope and principal with a nonempty set of distinct permissions, registered grant subjects and scopes, and at least one administrator after applying defaults. Only a human can hold `admin`.
 
@@ -71,7 +71,7 @@ _proseNotes: [
 		name:  "board.interface"
 		title: "Command conventions"
 		markdown: #"""
-			Board commands in the table follow `gh corkboard --as <principal>`. Run help directly with `gh corkboard help`. Board commands address resources by scope, slug, format, schema ID, document UUID, or prune plan ID. Use stdin for document and schema bytes, and shell redirection for local input or snapshot output. The CLI accepts no filesystem path parameters. Create refuses to replace an existing resource. Update and delete require an existing target. `doc update` requires at least one change flag. Check permission for every requested field before changing document bytes or metadata. `doc validate --all` checks readable indexed documents only.
+			Board commands in the table other than `audit log` follow `gh corkboard --as <principal>`. Run help directly with `gh corkboard help`. Board commands address resources by scope, slug, format, schema ID, document UUID, or prune plan ID. Use stdin for document and schema bytes, and shell redirection for local input or snapshot output. The CLI accepts no filesystem path parameters. Create refuses to replace an existing resource. Update and delete require an existing target. `doc update` requires at least one change flag. Check permission for every requested field before changing document bytes or metadata. `doc validate --all` checks readable indexed documents only.
 
 			Use `--json` on commands that return metadata, mutation summaries, reports or diagnostics. Document metadata results expose UUID, scope, name, format, description, status, and review comments keyed by author. They also expose schema ID, milestone, concept, and assignee when present. They omit the internal path and digest. Admin maintenance diagnostics may include paths for manual recovery. Exit 0 for success. Exit 1 for validation failures, audit findings, or malformed document or patch content, with diagnostics on stdout. Exit 2 for usage, authorization, or operational failure, with errors on stderr. Sort search and validation lists lexically by scope, name, case-folded milestone, and UUID. Sort an unset milestone as an empty string.
 
@@ -243,6 +243,21 @@ _proseNotes: [
 			`snapshot create` writes the ZIP to stdout and can archive a board with index drift or invalid documents. ZIP entries start at `.gh-corkboard/` and include the five directories and their stored files, including the access policy. Exclude CLI lock bookkeeping and temporary files. Fail on unsafe entries or output errors. `--expect <plan-id>` compares the current prune plan before the CLI emits bytes. For a pre-prune archive, save the ZIP outside the board and apply the same plan only after the snapshot command succeeds. Prune checks the plan again, so changes to candidates between commands invalidate it. Discard incomplete output after an archive failure.
 
 			Board data is expected to be transient. V1 snapshots support offline inspection and pre-prune archiving. Snapshot restoration is deferred.
+			"""#
+	},
+	{
+		name:  "board.audit"
+		title: "Document history"
+		markdown: #"""
+			Implement the writer in Corkboard's document save paths. After both the file operation and catalog publication succeed, append one row to the worktree's `.gh-corkboard/audit.csv` under the exclusive board lock. The existing root ignore rule covers the CSV. Publish the header and first row together with the board's regular-file permissions. Record create, update and delete. Patch uses update. Skip failed operations, no-ops, direct edits and index maintenance. A partial append triggers truncation to the former length. Report append and restoration errors distinctly on stderr with exit 2 while retaining the saved document change. A crash between catalog publication and append can leave a gap.
+
+			The exact CSV header is `changed_at,principal,action,id,name,format,schemaId,scope,status,previous_status,changed_fields,characters_changed`. Use an RFC 3339 UTC timestamp, the full resolved principal, and the catalog metadata after a create or update or before a delete. On updates, record the old status only on a transition. Encode changed public metadata keys in alphabetical order as a JSON array, including automatic status changes and excluding the content digest. Body-only updates use `[]`. Create and delete leave both update-only columns blank.
+
+			Count inserted plus removed Unicode code points in the formatted stored body. Create and delete count the full body. Metadata-only updates count zero. Bound exact comparison to 1 MiB per body and one million dynamic-programming cells after dropping common prefixes and suffixes. Leave the count empty if evidence is unavailable or the budget is exceeded. Persist only the count.
+
+			Implement the reader as the `log` subcommand of Corkboard's `audit` group. Document search filters catalog metadata by scope, while index audit and snapshot creation require a board administrator. The history report uses board-file permissions and gives a worktree-wide view, including deleted documents and entries attributed to historical principals. Reading needs no registered principal and applies no scope filter. An inherited `--as` has no effect. Board files are already accessible to their OS readers, and the report contains selected metadata and character counts.
+
+			Resolve the current Git worktree and read a snapshot under its shared board lock. Release the lock before validation and formatting. Accept no filename. A missing log on an initialized board or a valid header-only log produces headers with no rows. Validate all rows before emitting anything. Report usage, worktree, file and CSV errors on stderr with exit 2. Help works without a board. CSV mode preserves validated file bytes and order. Table mode sorts by timestamp descending with stable ties, shows status transitions and field names, and escapes line breaks and terminal controls.
 			"""#
 	},
 ]

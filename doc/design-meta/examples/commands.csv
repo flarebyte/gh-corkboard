@@ -27,3 +27,4 @@ command,access,contract,concept
 `index resync`,Admin,Reconcile the catalog with managed locations and preserve metadata and filename UUIDs,board.index
 `index prune [--apply --expect <plan-id>]`,Admin,Preview or apply removal of archived documents,board.retention
 `snapshot create [--expect <plan-id>]`,Admin,Write a ZIP of the board to stdout and optionally verify a prune plan first,board.retention
+`audit log [--format table|csv]`,Board-file access,Read validated worktree-wide document history,board.audit
