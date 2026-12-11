@@ -1,0 +1,22 @@
+locator: internal/board/document_audit.go
+meta:
+  function_list:
+    - appendAudit
+    - appendAuditRow
+    - auditBodyCount
+    - auditChangedFields
+    - auditDeletedBodyCount
+    - auditDiffCount
+  import_files_list:
+    - bytes
+    - encoding/csv
+    - encoding/json
+    - errors
+    - fmt
+    - io
+    - maps
+    - os
+    - strconv
+    - time
+    - unicode/utf8
+  language: go

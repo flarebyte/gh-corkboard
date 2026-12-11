@@ -4,15 +4,15 @@ Corkboard is a Go GitHub CLI extension with a local filesystem backend. A board 
 
 ## Code map
 
-| Location | Responsibility |
-| --- | --- |
-| [`cmd/gh-corkboard`](cmd/gh-corkboard) | Process entry point, standard streams, and exit status |
-| [`internal/cli`](internal/cli) | Cobra commands, flags, text and JSON output, diagnostics, and workflow tests |
-| [`internal/board`](internal/board) | Worktree discovery, locks, access policy, catalog, filesystem operations, and retention |
-| [`internal/docformat`](internal/docformat) | Markdown, JSON, and CSV parsing and formatting, patching, and validation projections |
-| [`internal/schema`](internal/schema) and [`internal/strictjson`](internal/strictjson) | Offline Draft 2020-12 compilation, validation diagnostics, and strict JSON decoding |
-| [`internal/testrepo`](internal/testrepo) | Disposable Git test fixtures |
-| [`doc/design-meta`](doc/design-meta) | Source inputs for the v1 specification and CLI examples |
+| Location                                                                              | Responsibility                                                                          |
+| ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| [`cmd/gh-corkboard`](cmd/gh-corkboard)                                                | Process entry point, standard streams, and exit status                                  |
+| [`internal/cli`](internal/cli)                                                        | Cobra commands, flags, text and JSON output, diagnostics, and workflow tests            |
+| [`internal/board`](internal/board)                                                    | Worktree discovery, locks, access policy, catalog, filesystem operations, and retention |
+| [`internal/docformat`](internal/docformat)                                            | Markdown, JSON, and CSV parsing and formatting, patching, and validation projections    |
+| [`internal/schema`](internal/schema) and [`internal/strictjson`](internal/strictjson) | Offline Draft 2020-12 compilation, validation diagnostics, and strict JSON decoding     |
+| [`internal/testrepo`](internal/testrepo)                                              | Disposable Git test fixtures                                                            |
+| [`doc/design-meta`](doc/design-meta)                                                  | Source inputs for the v1 specification and CLI examples                                 |
 
 ## Command and storage flow
 

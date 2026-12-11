@@ -19,8 +19,9 @@ import (
 )
 
 type Documents struct {
-	access  *Access
-	catalog catalog
+	access        *Access
+	catalog       catalog
+	writeAuditRow func(auditAppendFile, []byte) error
 }
 
 func WithDocuments(dir, actor string, edit bool, operation func(*Documents) error) error {
@@ -29,7 +30,7 @@ func WithDocuments(dir, actor string, edit bool, operation func(*Documents) erro
 		if err != nil {
 			return err
 		}
-		return operation(&Documents{access: a, catalog: cat})
+		return operation(&Documents{access: a, catalog: cat, writeAuditRow: appendAuditRow})
 	})
 }
 

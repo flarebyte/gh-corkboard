@@ -5,4 +5,7 @@ files: [{
 }, {
 	source:      "github:flarebyte:baldrick-reserve:shared/go/all/pipeline-go-test-maat.thoth.cue"
 	destination: "pipeline-go-test-maat.thoth.cue"
+}, {
+	source:      "github:flarebyte:baldrick-reserve:shared/go/gh-extension/ready.sh"
+	destination: "ready.sh"
 }]

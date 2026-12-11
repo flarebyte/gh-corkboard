@@ -28,7 +28,7 @@ func (d *Documents) recordAudit(action string, doc document, previousStatus, fie
 		time.Now().UTC().Format(time.RFC3339Nano), d.access.actor, action, doc.ID, doc.Name,
 		doc.Format, doc.SchemaID, doc.Scope, doc.Status, previousStatus, fields, count,
 	}
-	if err := appendAudit(d.access.root, row); err != nil {
+	if err := appendAudit(d.access.root, row, d.writeAuditRow); err != nil {
 		return fmt.Errorf("document %s change was saved but its audit row could not be recorded: %w", doc.ID, err)
 	}
 	return nil
@@ -54,7 +54,7 @@ func (d *Documents) recordAuditUpdate(before, after document, current []byte, re
 	return d.recordAudit("update", after, previousStatus, string(encodedFields), count)
 }
 
-func appendAudit(root *os.Root, row []string) error {
+func appendAudit(root *os.Root, row []string, writeRow func(auditAppendFile, []byte) error) error {
 	var data bytes.Buffer
 	writer := csv.NewWriter(&data)
 	file, err := openRegular(root, auditPath, os.O_RDWR)
@@ -77,7 +77,7 @@ func appendAudit(root *os.Root, row []string) error {
 		return createFile(root, auditPath, data.Bytes())
 	}
 	if writeErr == nil {
-		writeErr = appendAuditRow(file, data.Bytes())
+		writeErr = writeRow(file, data.Bytes())
 	}
 	return errors.Join(writeErr, file.Close())
 }

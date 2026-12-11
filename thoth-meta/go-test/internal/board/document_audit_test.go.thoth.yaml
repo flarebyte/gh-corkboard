@@ -1,0 +1,19 @@
+locator: internal/board/document_audit_test.go
+meta:
+  function_list:
+    - TestAuditDeleteWithUnavailableCount
+    - TestAuditDiffCountBudgetAndShortestPath
+    - TestAuditPartialAppendRecovery
+    - TestAuditSnapshotWaitsForWriter
+    - createAuditTestDocument
+  import_files_list:
+    - bytes
+    - errors
+    - github.com/flarebyte/gh-corkboard/internal/testrepo
+    - io
+    - os
+    - path/filepath
+    - strings
+    - testing
+    - time
+  language: go

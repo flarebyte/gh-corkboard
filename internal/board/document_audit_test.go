@@ -1,6 +1,7 @@
 package board
 
 import (
+	"bytes"
 	"errors"
 	"io"
 	"os"
@@ -13,12 +14,12 @@ import (
 )
 
 type partialAuditWrite struct {
-	*os.File
+	auditAppendFile
 	restoreErr error
 }
 
 func (f partialAuditWrite) Write(data []byte) (int, error) {
-	n, err := f.File.Write(data[:len(data)/2])
+	n, err := f.auditAppendFile.Write(data[:len(data)/2])
 	return n, errors.Join(io.ErrShortWrite, err)
 }
 
@@ -26,37 +27,109 @@ func (f partialAuditWrite) Truncate(length int64) error {
 	if f.restoreErr != nil {
 		return f.restoreErr
 	}
-	return f.File.Truncate(length)
+	return f.auditAppendFile.Truncate(length)
 }
 
 func TestAuditPartialAppendRecovery(t *testing.T) {
-	const original = "previous contents\n"
-	for _, restoreErr := range []error{nil, errors.New("truncate failed")} {
-		name := filepath.Join(t.TempDir(), auditPath)
-		if err := os.WriteFile(name, []byte(original), 0600); err != nil {
-			t.Fatal(err)
-		}
-		file, err := os.OpenFile(name, os.O_RDWR, 0)
-		if err != nil {
-			t.Fatal(err)
-		}
-		err = appendAuditRow(partialAuditWrite{file, restoreErr}, []byte("incomplete row\n"))
-		if closeErr := file.Close(); closeErr != nil {
-			t.Fatal(closeErr)
-		}
-		if !errors.Is(err, io.ErrShortWrite) {
-			t.Fatalf("missing append failure: %v", err)
-		}
-		if restoreErr != nil {
-			if !errors.Is(err, restoreErr) || !strings.Contains(err.Error(), "could not restore audit CSV") {
+	restoreFailure := errors.New("truncate failed")
+	for _, tc := range []struct {
+		name       string
+		restoreErr error
+	}{
+		{name: "restored"},
+		{name: "restore failed", restoreErr: restoreFailure},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			dir, doc := createAuditTestDocument(t)
+			name := filepath.Join(dir, boardName, auditPath)
+			original, err := os.ReadFile(name)
+			if err != nil {
+				t.Fatal(err)
+			}
+			replacement := []byte("saved change")
+			status := "approved"
+			err = WithDocuments(dir, "human:owner", true, func(d *Documents) error {
+				d.writeAuditRow = func(file auditAppendFile, row []byte) error {
+					return appendAuditRow(partialAuditWrite{file, tc.restoreErr}, row)
+				}
+				_, err := d.Update(doc.ID, UpdateOptions{Content: &replacement, Status: &status})
+				return err
+			})
+			if !errors.Is(err, io.ErrShortWrite) || !strings.Contains(err.Error(), "change was saved but its audit row could not be recorded") {
+				t.Fatalf("missing saved-change and append failure diagnostic: %v", err)
+			}
+			if tc.restoreErr != nil && (!errors.Is(err, tc.restoreErr) || !strings.Contains(err.Error(), "could not restore audit CSV")) {
 				t.Fatalf("missing restoration failure: %v", err)
 			}
-			continue
-		}
-		data, err := os.ReadFile(name)
-		if err != nil || string(data) != original {
-			t.Fatalf("restored log = %q, %v", data, err)
-		}
+			data, err := os.ReadFile(name)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if tc.restoreErr == nil {
+				if !bytes.Equal(data, original) {
+					t.Fatalf("restored log = %q, want %q", data, original)
+				}
+			} else {
+				if !bytes.HasPrefix(data, original) || len(data) == len(original) {
+					t.Fatalf("expected partial append to remain after failed restoration: %q", data)
+				}
+			}
+			if err := WithDocuments(dir, "human:owner", false, func(d *Documents) error {
+				saved, _, err := d.selectDocument(doc.ID, "read")
+				if err != nil {
+					return err
+				}
+				body, err := d.Get(doc.ID, io.Discard, true)
+				if err == nil && (saved.Status != status || body.Content != "saved change\n" || saved.Digest != body.Revision) {
+					t.Errorf("document or catalog change did not persist: status %q, body %+v, digest %q", saved.Status, body, saved.Digest)
+				}
+				return err
+			}); err != nil {
+				t.Fatal(err)
+			}
+		})
+	}
+}
+
+func createAuditTestDocument(t *testing.T) (string, DocumentMetadata) {
+	t.Helper()
+	dir := testrepo.New(t)
+	const actor = "human:owner"
+	if _, err := Init(dir, actor); err != nil {
+		t.Fatal(err)
+	}
+	if err := WithAccess(dir, actor, true, func(a *Access) error { return a.CreateTopic("specs") }); err != nil {
+		t.Fatal(err)
+	}
+	var doc DocumentMetadata
+	if err := WithDocuments(dir, actor, true, func(d *Documents) error {
+		var err error
+		doc, err = d.Create(CreateOptions{Scope: "topic:specs", Name: "audit-test", Format: "md"}, []byte("original"))
+		return err
+	}); err != nil {
+		t.Fatal(err)
+	}
+	return dir, doc
+}
+
+func TestAuditDeleteWithUnavailableCount(t *testing.T) {
+	dir, doc := createAuditTestDocument(t)
+	path := filepath.Join(dir, boardName, "topics", "specs", doc.ID+"--audit-test.md")
+	if err := os.WriteFile(path, []byte{0xff}, 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := WithDocuments(dir, "human:owner", true, func(d *Documents) error {
+		return d.Delete(doc.ID)
+	}); err != nil {
+		t.Fatal(err)
+	}
+	log, err := ReadAuditLog(dir)
+	if err != nil || len(log.Entries) != 2 {
+		t.Fatalf("history = %+v, error = %v", log, err)
+	}
+	row := log.Entries[1].Cells
+	if row[2] != "delete" || row[3] != doc.ID || row[8] != doc.Status || row[11] != "" {
+		t.Fatalf("delete row = %q", row)
 	}
 }
 
