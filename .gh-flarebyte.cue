@@ -60,6 +60,11 @@ go: {
 	toolchain: "auto"
 }
 
+e2e: {
+	runtime: "python3"
+	root:    "e2e"
+}
+
 devOutput: {
 	color:      "auto"
 	style:      "summary"
