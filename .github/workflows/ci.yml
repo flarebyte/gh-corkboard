@@ -25,6 +25,8 @@ jobs:
         run: go vet ./...
       - name: Test
         run: go test ./...
+      - name: Python end-to-end tests
+        run: python3 -B -m unittest discover -s e2e
       - name: Build
         run: |
           GOBIN="$RUNNER_TEMP" go install github.com/flarebyte/gh-flarebyte/cmd/gh-flarebyte@v0.30.0

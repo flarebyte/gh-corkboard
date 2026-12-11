@@ -40,5 +40,6 @@ temp/
 
 build/
 /.gocache/
-/e2e/__pycache__/
+__pycache__/
+*.pyc
 /.gh-corkboard/
