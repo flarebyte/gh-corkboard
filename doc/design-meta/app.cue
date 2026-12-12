@@ -62,7 +62,7 @@ reports: [{
 			notes: ["board.patching"]
 		}, {
 			title: "Document audit log"
-			notes: ["board.audit", "board.audit.ui", "board.audit.example", "board.audit.cli", "board.audit.acceptance"]
+			notes: ["board.audit", "board.audit.ui", "board.audit.ui.example", "board.audit.example", "board.audit.cli", "board.audit.acceptance"]
 		}, {
 			title: "Retention"
 			notes: ["board.retention", "board.retention.archive-workflow"]
@@ -85,6 +85,7 @@ reports: [{
 notes: list.Concat([[
 	{name: "board.audit.example", title: "Audit CSV from a document lifecycle", filepath: "examples/document-audit.csv"},
 	{name: "board.audit.cli", title: "Audit CLI examples", filepath: "examples/workflows/document-audit.sh"},
+	{name: "board.audit.ui.example", title: "Audit dashboard layout example", filepath: "examples/audit-dashboard.sh"},
 	{name: "board.audit.acceptance", title: "Audit acceptance scenarios", filepath: "examples/document-audit-acceptance.csv"},
 	{name: "board.access.policy-example", title: "Access policy example", filepath: "examples/access-policy.json"},
 	{name: "board.commands", title: "Command reference", filepath: "examples/commands.csv"},

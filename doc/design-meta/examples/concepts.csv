@@ -15,3 +15,4 @@ board.validation.internal,Strict validation of the index and access policy,board
 board.validation.internal.access,Principal topic and grant field validation,board.validation.internal
 board.validation.internal.index,Document index field validation,board.validation.internal
 board.audit,Document change history and reporting,board
+board.audit.ui,Interactive worktree audit dashboard,board.audit

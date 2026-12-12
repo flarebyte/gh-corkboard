@@ -425,6 +425,7 @@ The review on 2026-11-21 checked exact versions and used the 100-star floor from
 | Principal topic and grant field validation | board.validation.internal.access | board.validation.internal |
 | Document index field validation | board.validation.internal.index | board.validation.internal |
 | Document change history and reporting | board.audit | board |
+| Interactive worktree audit dashboard | board.audit.ui | board.audit |
 
 ## Storage and validation
 
@@ -479,15 +480,48 @@ gh corkboard audit log --help
 
 #### Audit dashboard
 
-Planned command: `gh corkboard audit ui` opens a read-only terminal dashboard for the current Git worktree. Use Cobra for the command, Bubble Tea for interaction, Lip Gloss for styling, and Bubbles for the scrollable list.
+Planned command: `gh corkboard audit ui` opens a read-only terminal dashboard for the current Git worktree. Use Cobra, Bubble Tea, Lip Gloss, and Bubbles.
 
-List all configured topics and registered agents, each marked active or inactive. Start measuring when `audit ui` launches. An audit event marks its topic active when the document belongs to that topic, and marks its agent active when that agent performed the change. Update the indicators as new events arrive. Default to all entries and provide a keyboard toggle that cycles through all, active only, and inactive only.
+Show four horizontal sections separated by horizontal rules: topics, agents, recent documents, and the selected document. Sort topic names and agent names alphabetically. Each topic and agent row has one activity scale character aligned on its right. Activity is measured from UI launch and uses read/write counts and changed-character totals as separate indicators.
 
-Use the validated audit snapshot and the same worktree-wide access rules as `audit log`. Show recent events newest first with the principal, document, timestamp, and change. Users can browse with the keyboard and quit cleanly. With no new events, all configured entries show as inactive.
+The recent document section lists the last N active documents, defaulting to 10, ordered by latest event. Each row shows a multi-character activity mark for changed-character volume, document format, display title, and latest acting agent. Do not show raw activity counts or document UUIDs in the list.
 
-Below the activity overview, show the last N distinct documents with activity since launch, defaulting to 10. Order by each document's latest event, newest first. Use its display name in the list and show the latest action, event time, and full acting principal.
+The final section previews the selected document. Render CSV content as a table and bound the preview length. Show the full `gh corkboard --as <principal> doc get <uuid>` command in the preview header. Use the existing validated audit snapshot and worktree-wide audit access rules. Read document content using the selected caller's normal `doc get` permissions.
 
-Selecting a document shows a bounded preview of its current stored content in a panel below. Render CSV as a table with column headers and truncate at row boundaries. Indicate when only part of the document is shown. In the preview header, show the full command `gh corkboard --as <principal> doc get <uuid>` using the selected document's UUID and the caller's principal. A preview uses the same registered principal and scope read checks as `doc get`. If no principal was supplied, prompt for one. Show an unavailable state for deleted or unreadable documents while keeping their activity visible.
+#### Audit dashboard layout example
+
+```bash
+#!/usr/bin/env bash
+# Example display for gh corkboard audit ui
+cat <<'DASHBOARD'
+Topics                                      Activity
+─────────────────────────────────────────────────────
+topic:bugs                                         ▁
+topic:implementation                               ▃
+topic:specs                                        ▅
+topic:testing                                      ▂
+
+Agents                                      Activity
+─────────────────────────────────────────────────────
+agent:implementation                              ▃
+agent:testing                                      ▂
+agent:thoth_meta                                   ▁
+
+Recent documents
+─────────────────────────────────────────────────────
+Chars  Type  Title                         Latest agent
+▰▰▰▰   md    audit-dashboard               agent:implementation
+▰▰     csv   validation-cases              agent:testing
+▰      md    release-checklist              agent:thoth_meta
+
+Selected document
+─────────────────────────────────────────────────────
+gh corkboard --as agent:implementation doc get 2a0bdcc4-0d64-4ca1-894d-74c66f9d58ec
+
+# Audit dashboard
+Use a bounded preview of the selected document here.
+DASHBOARD
+```
 
 ### Document formatting
 
