@@ -1,5 +1,6 @@
 locator: internal/docformat/patch.go
 meta:
+  architecture_notes: The format layer works on supplied bytes. Callers retain ownership of revision checking and committing changes.
   function_list:
     - Patch
   import_files_list:
@@ -7,3 +8,7 @@ meta:
     - errors
     - fmt
   language: go
+  purpose: Dispatch document patches by format and normalize their output.
+  responsibilities:
+    - Route Markdown and CSV to text patching and JSON to merge patching.
+    - Return the normalized bytes and whether formatting changed the patch output.

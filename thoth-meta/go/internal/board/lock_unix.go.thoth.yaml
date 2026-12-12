@@ -1,5 +1,6 @@
 locator: internal/board/lock_unix.go
 meta:
+  architecture_notes: Exclusive rename is delegated to the platform implementation. Shared board operations use the same lock file descriptor.
   function_list:
     - lockExclusive
     - lockFile
@@ -14,3 +15,7 @@ meta:
     - golang.org/x/sys/unix
     - os
   language: go
+  purpose: Implement Unix board locking and anchored filesystem operations.
+  responsibilities:
+    - Acquire shared and exclusive advisory locks, retrying interrupted calls.
+    - Publish directories without overwriting the target and remove anchored children.

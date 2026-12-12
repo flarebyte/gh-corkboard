@@ -1,5 +1,6 @@
 locator: internal/cli/doc.go
 meta:
+  architecture_notes: The CLI opens the matching read or write board session. File and catalog invariants are enforced by the board package.
   function_list:
     - createCommand
     - deleteCommand
@@ -13,3 +14,7 @@ meta:
     - github.com/spf13/cobra
     - io
   language: go
+  purpose: Expose document creation, retrieval, lookup, and deletion through the CLI.
+  responsibilities:
+    - Read bounded create content from stdin and bind catalog flags.
+    - Write stored bytes, optional revision JSON, or human-readable and structured summaries.

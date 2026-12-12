@@ -1,5 +1,6 @@
 locator: internal/cli/root.go
 meta:
+  architecture_notes: The runner returns an exit code so tests can exercise command behavior without launching the process entry point.
   function_list:
     - Run
     - writeInputDiagnostic
@@ -14,3 +15,7 @@ meta:
     - io
     - strings
   language: go
+  purpose: Build and run the Corkboard command tree.
+  responsibilities:
+    - Set up command help, global flags, and injectable streams.
+    - Map input findings, revision conflicts, and operational errors to CLI diagnostics and exit codes.

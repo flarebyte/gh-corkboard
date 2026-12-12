@@ -1,5 +1,6 @@
 locator: internal/testrepo/repo.go
 meta:
+  architecture_notes: Fixtures rely on the real Git executable to exercise worktree behavior.
   function_list:
     - Git
     - New
@@ -7,3 +8,7 @@ meta:
     - os/exec
     - testing
   language: go
+  purpose: Provide disposable Git worktrees for integration tests.
+  responsibilities:
+    - Initialize a Git repository in a fresh test directory.
+    - Run Git commands and surface failures through the calling test.

@@ -1,8 +1,13 @@
 locator: cmd/gh-corkboard/main.go
 meta:
+  architecture_notes: Command behavior and stream handling live in the CLI package so they can be exercised without spawning the binary.
   function_list:
     - main
   import_files_list:
     - github.com/flarebyte/gh-corkboard/internal/cli
     - os
   language: go
+  purpose: Start the Corkboard command line process.
+  responsibilities:
+    - Pass command arguments and standard streams to the CLI runner.
+    - Return the CLI runner's exit status to the operating system.

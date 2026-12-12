@@ -1,5 +1,6 @@
 locator: version.go
 meta:
+  architecture_notes: Embedding keeps version output independent of the working directory and installed files.
   function_list:
     - readVersion
   import_files_list:
@@ -7,3 +8,7 @@ meta:
     - gopkg.in/yaml.v3
     - strings
   language: go
+  purpose: Resolve the Corkboard version embedded in the compiled binary.
+  responsibilities:
+    - Embed the project manifest and decode its version field.
+    - Return a fallback value for a missing or unreadable version.

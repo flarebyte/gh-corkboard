@@ -1,5 +1,6 @@
 locator: internal/docformat/markdown_projection.go
 meta:
+  architecture_notes: The projection is derived from the Markdown syntax tree and leaves the stored document bytes intact.
   function_list:
     - appendInline
     - inlineText
@@ -13,3 +14,7 @@ meta:
     - strconv
     - strings
   language: go
+  purpose: Project Markdown headings for schema validation.
+  responsibilities:
+    - Parse Markdown headings and collect their inline text.
+    - Record each heading's level, visible text, and source offset.

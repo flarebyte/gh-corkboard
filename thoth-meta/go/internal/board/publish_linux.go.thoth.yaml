@@ -1,7 +1,12 @@
 locator: internal/board/publish_linux.go
 meta:
+  architecture_notes: The Linux rename call enforces no replacement in the kernel as part of the rename.
   function_list:
     - renameExclusive
   import_files_list:
     - golang.org/x/sys/unix
   language: go
+  purpose: Provide the Linux primitive for exclusive board entry publication.
+  responsibilities:
+    - Rename a child relative to an already opened directory.
+    - Require the destination name to be free when the rename runs.

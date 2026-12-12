@@ -1,5 +1,6 @@
 locator: internal/docformat/projection.go
 meta:
+  architecture_notes: Schema validation consumes the projected value. The location map stays with the projection so validators need no format-specific parsing.
   function_list:
     - ErrorPosition
     - Project
@@ -17,3 +18,7 @@ meta:
   language: go
   method_list:
     - projectionLocation
+  purpose: Convert stored document formats into values for schema validation.
+  responsibilities:
+    - Project CSV records, Markdown headings, or decoded JSON values.
+    - Map available field offsets and parse errors to source lines and columns.

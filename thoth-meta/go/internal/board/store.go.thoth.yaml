@@ -1,5 +1,6 @@
 locator: internal/board/store.go
 meta:
+  architecture_notes: Operations use os.Root handles to keep names relative to the inspected directory. Create and replace have distinct destination behavior.
   function_list:
     - createFile
     - isTemporary
@@ -16,3 +17,7 @@ meta:
     - os
     - strings
   language: go
+  purpose: Provide filesystem primitives for safe board storage.
+  responsibilities:
+    - Open regular files and pinned directories while checking file identity.
+    - Stage complete writes before creating or replacing board files.

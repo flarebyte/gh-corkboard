@@ -1,5 +1,6 @@
 locator: internal/board/workspace.go
 meta:
+  architecture_notes: Git resolves linked worktrees and nested invocation directories so board path selection avoids assumptions about the shape of .git.
   function_list:
     - git
     - workspace
@@ -9,3 +10,7 @@ meta:
     - path/filepath
     - strings
   language: go
+  purpose: Resolve the Git worktree and its own Git directory.
+  responsibilities:
+    - Run Git discovery commands from the requested working directory.
+    - Normalize discovered paths and preserve useful Git diagnostics.

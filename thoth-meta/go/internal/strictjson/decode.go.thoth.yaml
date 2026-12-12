@@ -1,5 +1,6 @@
 locator: internal/strictjson/decode.go
 meta:
+  architecture_notes: Parse failures carry native byte offsets when available so callers can locate errors in document text.
   function_list:
     - Decode
     - readValue
@@ -17,3 +18,7 @@ meta:
   method_list:
     - offsetErrorError
     - offsetErrorUnwrap
+  purpose: Decode JSON without ambiguous or lossy conversions.
+  responsibilities:
+    - Reject duplicate object keys, invalid Unicode, and malformed or trailing input.
+    - Preserve number spellings and enforce the caller's nesting limit.

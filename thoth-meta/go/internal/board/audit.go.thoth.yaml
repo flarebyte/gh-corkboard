@@ -1,5 +1,6 @@
 locator: internal/board/audit.go
 meta:
+  architecture_notes: Index audit requires an administrator and checks current consistency independently of the chronological document audit CSV.
   function_list:
     - comparisonFinding
     - conflicting
@@ -18,3 +19,7 @@ meta:
     - accessreadReconcileCatalog
     - indexFindingDescription
     - reconciliationrecordExisting
+  purpose: Check document index consistency against the board filesystem.
+  responsibilities:
+    - Report missing entries, digest changes, unsafe paths, and conflicting document identities.
+    - Build the reconciliation plan that the resync path can use.

@@ -1,5 +1,6 @@
 locator: internal/board/snapshot.go
 meta:
+  architecture_notes: The archive is built from an explicit folder list using anchored reads and portable entry names.
   function_list:
     - archiveDirectory
     - archiveFile
@@ -16,3 +17,7 @@ meta:
   language: go
   method_list:
     - accessSnapshot
+  purpose: Stream a read-only ZIP snapshot of the board.
+  responsibilities:
+    - Check administrator access and an optional retention plan ID.
+    - Archive the selected folders while excluding temporary entries and the lock file.

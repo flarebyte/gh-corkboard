@@ -1,7 +1,12 @@
 locator: internal/board/publish_darwin.go
 meta:
+  architecture_notes: The Darwin rename call provides the no-replacement guarantee needed when publishing staged files or directories.
   function_list:
     - renameExclusive
   import_files_list:
     - golang.org/x/sys/unix
   language: go
+  purpose: Provide the macOS primitive for exclusive board entry publication.
+  responsibilities:
+    - Rename a child relative to an already opened directory.
+    - Require the destination name to be free when the rename runs.

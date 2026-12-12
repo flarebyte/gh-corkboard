@@ -1,5 +1,6 @@
 locator: internal/docformat/text_patch.go
 meta:
+  architecture_notes: Patch parsing and application work on memory buffers. The caller supplies the base bytes and handles persistence.
   function_list:
     - applyHunks
     - patchText
@@ -15,3 +16,7 @@ meta:
     - strings
     - unicode/utf8
   language: go
+  purpose: Apply a single unified text diff to stored document bytes.
+  responsibilities:
+    - Validate the patch envelope and hunk range counts and positions.
+    - Check context against exact base content before adding or removing lines.

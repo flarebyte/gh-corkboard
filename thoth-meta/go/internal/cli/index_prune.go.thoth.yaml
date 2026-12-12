@@ -1,5 +1,6 @@
 locator: internal/cli/index_prune.go
 meta:
+  architecture_notes: Plan and apply use separate board access modes. The board recomputes eligibility before deleting files.
   function_list:
     - applyPrune
     - previewPrune
@@ -13,3 +14,7 @@ meta:
     - io
     - strings
   language: go
+  purpose: Expose retention planning and guarded prune application.
+  responsibilities:
+    - Read the requested plan or apply options and require the reviewed plan ID for writes.
+    - Render candidates, exclusions, and apply results as text or JSON.

@@ -1,5 +1,6 @@
 locator: internal/board/paths.go
 meta:
+  architecture_notes: Filename parsing receives a logical scope from an already anchored directory. Canonical paths use slash separators independently of OS paths.
   function_list:
     - documentFromFilename
     - scopePath
@@ -10,3 +11,7 @@ meta:
   language: go
   method_list:
     - documentcanonicalPath
+  purpose: Translate between logical document identities and board filenames.
+  responsibilities:
+    - Derive canonical paths from scope, UUID, name, schema ID, and format.
+    - Parse canonical and shorthand basenames during filesystem inventory.

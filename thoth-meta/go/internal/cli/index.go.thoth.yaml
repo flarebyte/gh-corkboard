@@ -1,5 +1,6 @@
 locator: internal/cli/index.go
 meta:
+  architecture_notes: Index inspection and repair are separate commands. Repair and retention rules live in the board package.
   function_list:
     - describeIndexFindings
     - describeResync
@@ -12,3 +13,7 @@ meta:
     - io
     - strings
   language: go
+  purpose: Expose index consistency checks and reconciliation through the CLI.
+  responsibilities:
+    - Run audit and resync with the corresponding board access mode.
+    - Report findings and catalog changes in text or JSON.

@@ -1,5 +1,6 @@
 locator: internal/cli/doc_update.go
 meta:
+  architecture_notes: Pointer options distinguish omitted values from explicit replacements. The board applies permission checks and commits changes.
   function_list:
     - docUpdateCommand
     - writeUpdateSummary
@@ -11,3 +12,7 @@ meta:
     - io
     - strings
   language: go
+  purpose: Translate document update flags and stdin content into a board mutation.
+  responsibilities:
+    - Collect metadata, review, status, and optional revision parameters.
+    - Return updated metadata or a concise change summary.

@@ -1,5 +1,6 @@
 locator: internal/cli/doc_search.go
 meta:
+  architecture_notes: Search output is built from visible board metadata. Formatting can omit filter columns whose exact values are already known.
   function_list:
     - compactDocuments
     - describeDocuments
@@ -17,3 +18,7 @@ meta:
     - slices
     - strings
   language: go
+  purpose: Expose catalog search and shape its output for CLI users.
+  responsibilities:
+    - Validate output selection and pass scope and metadata filters to the board.
+    - Render JSON, CSV, or compact descriptive tables.

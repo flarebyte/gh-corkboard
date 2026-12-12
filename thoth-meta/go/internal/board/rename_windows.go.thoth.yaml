@@ -1,5 +1,6 @@
 locator: internal/board/rename_windows.go
 meta:
+  architecture_notes: Both names stay relative to the pinned directory. Exclusive rename protects a destination created after earlier checks.
   function_list:
     - openChildForDelete
     - renameChildExclusive
@@ -12,3 +13,7 @@ meta:
     - path/filepath
     - unsafe
   language: go
+  purpose: Rename board children safely within an anchored Windows directory.
+  responsibilities:
+    - Validate child names and open the source relative to the directory handle.
+    - Use the Windows rename API without replacing an existing target.

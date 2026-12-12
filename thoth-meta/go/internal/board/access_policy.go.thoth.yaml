@@ -1,5 +1,6 @@
 locator: internal/board/access_policy.go
 meta:
+  architecture_notes: The decoded policy supplies the identities and scopes used to validate catalog entries and authorize board operations.
   function_list:
     - loadAccess
     - principalParts
@@ -15,3 +16,7 @@ meta:
     - accessPolicyrole
     - accessPolicyvalidate
     - principaleffectiveRole
+  purpose: Define and validate the persisted access policy.
+  responsibilities:
+    - Check principal, scope, grant, and administrator invariants when loading policy.
+    - Resolve principal roles and registered scopes.

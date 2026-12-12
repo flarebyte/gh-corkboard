@@ -1,5 +1,6 @@
 locator: internal/board/resync.go
 meta:
+  architecture_notes: Resync runs under the exclusive board lock and shares the reconciliation planner with index audit.
   function_list:
     - newResyncResult
   import_files_list:
@@ -14,3 +15,7 @@ meta:
     - accessadoptFilename
     - accessresyncIndex
     - documentindexChange
+  purpose: Reconcile the catalog with the current board filesystem.
+  responsibilities:
+    - Update existing entries and adopt eligible files under canonical names.
+    - Report blocked entries and publish the reconciled catalog.
