@@ -1,5 +1,6 @@
 locator: internal/cli/audit.go
 meta:
+  architecture_notes: The log uses worktree board file access. The dashboard resolves its own administrator and rejects an explicit principal override.
   function_list:
     - auditCommand
     - escapeAuditCell
@@ -19,3 +20,8 @@ meta:
     - text/tabwriter
     - unicode
   language: go
+  purpose: Expose audit history and the live dashboard through the Corkboard CLI.
+  responsibilities:
+    - Validate output options and terminal requirements for the audit subcommands.
+    - Emit original CSV bytes or a table sorted by timestamp with stable ties.
+    - Wire the dashboard to board snapshots and the launch administrator's preview reader.

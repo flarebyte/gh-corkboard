@@ -10,3 +10,10 @@ meta:
     - os
     - slices
   language: go
+  method_list:
+    - accessAddPrincipal
+    - accessChangeGrant
+    - accessCreateTopic
+    - accessDeleteTopic
+    - accessSetRole
+    - accessmakeScope

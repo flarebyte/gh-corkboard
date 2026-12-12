@@ -15,3 +15,5 @@ meta:
     - strconv
     - unicode/utf8
   language: go
+  method_list:
+    - projectionLocation

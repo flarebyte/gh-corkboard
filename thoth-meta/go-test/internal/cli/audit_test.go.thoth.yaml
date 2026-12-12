@@ -1,5 +1,6 @@
 locator: internal/cli/audit_test.go
 meta:
+  architecture_notes: The command tests capture output and exit status independently of the terminal dashboard.
   function_list:
     - TestAuditAppendFailurePreservesSave
     - TestAuditDocumentLifecycle
@@ -15,3 +16,7 @@ meta:
     - strings
     - testing
   language: go
+  purpose: Verify audit history behavior at the command interface.
+  responsibilities:
+    - Check document lifecycle history and table and CSV validation.
+    - Confirm a saved mutation survives an audit append failure.

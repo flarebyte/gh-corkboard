@@ -1,5 +1,6 @@
 locator: internal/board/document_audit_read.go
 meta:
+  architecture_notes: History access follows board file permissions. Row validation accepts historical principals and scopes independently of the current access policy.
   function_list:
     - CompareAuditTimestamps
     - ReadAuditLog
@@ -23,3 +24,7 @@ meta:
     - time
     - unicode/utf8
   language: go
+  purpose: Validate audit history and retain the original bytes for CSV export.
+  responsibilities:
+    - Read history under a shared board lock and validate the header and row fields.
+    - Provide a timestamp comparator that retains precision beyond nanoseconds.

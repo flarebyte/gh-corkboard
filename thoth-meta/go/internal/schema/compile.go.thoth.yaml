@@ -6,3 +6,5 @@ meta:
     - fmt
     - github.com/santhosh-tekuri/jsonschema/v6
   language: go
+  method_list:
+    - bundledOnlyLoad

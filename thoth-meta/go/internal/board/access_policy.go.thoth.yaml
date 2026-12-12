@@ -10,3 +10,8 @@ meta:
     - regexp
     - strings
   language: go
+  method_list:
+    - accessPolicyhasScope
+    - accessPolicyrole
+    - accessPolicyvalidate
+    - principaleffectiveRole

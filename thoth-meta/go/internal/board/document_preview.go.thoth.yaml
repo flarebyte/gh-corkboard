@@ -1,5 +1,6 @@
 locator: internal/board/document_preview.go
 meta:
+  architecture_notes: The caller holds the shared board lock. The same root-confined file access and review locator visibility checks apply as in the existing document paths.
   function_list: []
   import_files_list:
     - errors
@@ -7,3 +8,9 @@ meta:
     - os
     - unicode/utf8
   language: go
+  method_list:
+    - documentsPreview
+  purpose: Read a bounded document preview for the audit dashboard administrator.
+  responsibilities:
+    - Check administrator role and document read permission before opening the document.
+    - Read a UTF-8 prefix and return truncation state with authorized metadata.

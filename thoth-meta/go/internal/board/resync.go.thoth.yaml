@@ -9,3 +9,8 @@ meta:
     - path
     - strings
   language: go
+  method_list:
+    - accessResyncIndex
+    - accessadoptFilename
+    - accessresyncIndex
+    - documentindexChange

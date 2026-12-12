@@ -11,3 +11,7 @@ meta:
     - os
     - slices
   language: go
+  method_list:
+    - accessloadSchemaForValidation
+    - documentsValidate
+    - documentsvalidateDocument

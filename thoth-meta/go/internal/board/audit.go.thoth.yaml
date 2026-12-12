@@ -13,3 +13,8 @@ meta:
     - slices
     - strconv
   language: go
+  method_list:
+    - accessAuditIndex
+    - accessreadReconcileCatalog
+    - indexFindingDescription
+    - reconciliationrecordExisting

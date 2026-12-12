@@ -13,3 +13,15 @@ meta:
     - os
     - strings
   language: go
+  method_list:
+    - accessDeleteSchema
+    - accessGetSchema
+    - accessListSchemas
+    - accessWriteSchema
+    - accesscheckSchemaUnused
+    - accessfindBinding
+    - accessopenSchema
+    - accessrequireAdminEdit
+    - accessschemaRoot
+    - schemaKeyfilename
+    - schemaKeyvalidate

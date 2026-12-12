@@ -9,3 +9,6 @@ meta:
     - os
     - path
   language: go
+  method_list:
+    - accessinventory
+    - accessscanScope

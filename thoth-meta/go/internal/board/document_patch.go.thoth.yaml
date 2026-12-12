@@ -5,3 +5,5 @@ meta:
     - errors
     - github.com/flarebyte/gh-corkboard/internal/docformat
   language: go
+  method_list:
+    - documentsPatch

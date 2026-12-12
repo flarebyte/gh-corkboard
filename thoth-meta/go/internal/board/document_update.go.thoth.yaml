@@ -19,3 +19,14 @@ meta:
     - strings
     - unicode/utf8
   language: go
+  method_list:
+    - documentrecordDigest
+    - documentsUpdate
+    - documentsapplyUpdate
+    - documentscommitUpdate
+    - documentsopenUpdateSource
+    - documenttrackReplacement
+    - updateOptionseditsReview
+    - updateOptionsneedsStatus
+    - updateOptionsneedsWrite
+    - updateOptionsvalidate

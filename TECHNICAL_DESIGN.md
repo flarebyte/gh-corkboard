@@ -9,6 +9,7 @@ Corkboard is a Go GitHub CLI extension with a local filesystem backend. A board 
 | [`cmd/gh-corkboard`](cmd/gh-corkboard)                                                | Process entry point, standard streams, and exit status                                  |
 | [`internal/cli`](internal/cli)                                                        | Cobra commands, flags, text and JSON output, diagnostics, and workflow tests            |
 | [`internal/board`](internal/board)                                                    | Worktree discovery, locks, access policy, catalog, filesystem operations, and retention |
+| [`internal/auditui`](internal/auditui)                                                | Terminal dashboard, session activity, selection, and document preview rendering         |
 | [`internal/docformat`](internal/docformat)                                            | Markdown, JSON, and CSV parsing and formatting, patching, and validation projections    |
 | [`internal/schema`](internal/schema) and [`internal/strictjson`](internal/strictjson) | Offline Draft 2020-12 compilation, validation diagnostics, and strict JSON decoding     |
 | [`internal/testrepo`](internal/testrepo)                                              | Disposable Git test fixtures                                                            |
@@ -21,6 +22,14 @@ For a document mutation, the CLI gathers flags and passes the operation to the b
 The access policy and catalog are versioned JSON. Both are checked against [embedded schemas](internal/board/spec) and Go invariants. User schemas live in the board's schema registry and apply only when validating document content. All schema reference resolution is local.
 
 The catalog maps UUIDs to derived paths and stores digests and metadata. The logical name key combines scope, case-folded milestone, and name. Updates keep both UUID and filename stable. A guarded write compares against the digest of the current file bytes.
+
+## Document history and dashboard
+
+Document mutations append an audit row to `.gh-corkboard/audit.csv` after the document and catalog operations succeed, while holding the exclusive board lock. An append failure is reported separately from the saved change. An interrupted operation can leave a gap in history.
+
+`audit log` reads under a shared board lock and validates the complete CSV before producing output. The table sorts newest first and preserves file order for timestamp ties. CSV output preserves the stored row order and bytes when the log exists.
+
+`audit ui` takes a launch snapshot and polls the audit log, policy, and catalog every five seconds. It counts writes recorded after launch and uses the catalog to filter the recent document list. The dashboard chooses the first configured administrator by principal ID. Preview reads run asynchronously under a shared board lock using that administrator's `doc get` permissions. The preview reads up to 32 KiB of content and displays up to 20 body lines or CSV data rows, plus the CSV header.
 
 ## Consistency and recovery
 

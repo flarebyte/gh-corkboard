@@ -22,3 +22,19 @@ meta:
     - strings
     - unicode/utf8
   language: go
+  method_list:
+    - accessPolicyvalidateAssignee
+    - accessscopeRoot
+    - createOptionsvalidate
+    - documentmetadata
+    - documentsCreate
+    - documentsDelete
+    - documentsGet
+    - documentsLocate
+    - documentsallowed
+    - documentsdocumentIndex
+    - documentsnameTaken
+    - documentsopenDocument
+    - documentsprepareCatalog
+    - documentspublishCatalog
+    - documentsselectDocument

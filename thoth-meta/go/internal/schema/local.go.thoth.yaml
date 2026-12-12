@@ -9,3 +9,6 @@ meta:
     - strconv
     - strings
   language: go
+  method_list:
+    - localCheckervisit
+    - localCheckervisitChildren

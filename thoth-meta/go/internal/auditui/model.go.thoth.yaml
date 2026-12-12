@@ -1,5 +1,6 @@
 locator: internal/auditui/model.go
 meta:
+  architecture_notes: The launch snapshot sets the activity baseline. Preview results carry a document ID and generation so a superseded request cannot repaint the current selection.
   function_list:
     - New
     - NewWithPreview
@@ -20,3 +21,19 @@ meta:
     - strings
     - time
   language: go
+  method_list:
+    - modelInit
+    - modelUpdate
+    - modelView
+    - modelcontent
+    - modelloadPreview
+    - modelmoveDocumentFocus
+    - modelreconcileDocuments
+    - modelrecount
+    - modelrefresh
+    - modelscrollToSelectedPreview
+  purpose: Coordinate the live terminal dashboard and its session state.
+  responsibilities:
+    - Apply keyboard and refresh messages to topic and agent filters, document focus, and preview visibility.
+    - Reconcile document selection after refresh and dispatch asynchronous preview reads.
+    - Compose dashboard sections in a scrollable viewport.

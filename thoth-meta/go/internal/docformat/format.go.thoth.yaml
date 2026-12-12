@@ -13,3 +13,6 @@ meta:
     - github.com/flarebyte/gh-corkboard/internal/strictjson
     - unicode/utf8
   language: go
+  method_list:
+    - inputErrorError
+    - inputErrorUnwrap

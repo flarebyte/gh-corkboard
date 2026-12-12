@@ -14,3 +14,13 @@ meta:
     - slices
     - strings
   language: go
+  method_list:
+    - accessApplyPrune
+    - accessPreviewPrune
+    - accessapplyPrune
+    - accesspruneEligibility
+    - accessprunePlan
+    - accessreconcilePruned
+    - accessunlinkCandidate
+    - partialPruneErrorError
+    - partialPruneErrorUnwrap

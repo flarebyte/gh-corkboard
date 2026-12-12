@@ -8,3 +8,5 @@ meta:
     - path
     - strings
   language: go
+  method_list:
+    - documentcanonicalPath

@@ -9,3 +9,7 @@ meta:
     - strings
     - unicode
   language: go
+  method_list:
+    - catalogvalidate
+    - documentnameKey
+    - documentvalidate

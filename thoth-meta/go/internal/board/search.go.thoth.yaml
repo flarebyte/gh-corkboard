@@ -11,3 +11,10 @@ meta:
     - slices
     - strings
   language: go
+  method_list:
+    - documentsSearch
+    - documentscanReadLocator
+    - documentslocatorExists
+    - documentvisibleMetadata
+    - searchOptionsValidate
+    - searchOptionsmatches
