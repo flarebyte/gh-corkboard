@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"cmp"
 	"fmt"
 	"io"
 	"slices"
@@ -48,7 +49,7 @@ func auditCommand(jsonOutput *bool) *cobra.Command {
 
 func writeAuditTable(out io.Writer, log board.AuditLog) error {
 	slices.SortStableFunc(log.Entries, func(a, b board.AuditEntry) int {
-		return b.Timestamp.Compare(a.Timestamp)
+		return cmp.Or(b.Timestamp.Compare(a.Timestamp), cmp.Compare(b.FractionTail, a.FractionTail))
 	})
 	table := tabwriter.NewWriter(out, 0, 0, 2, ' ', 0)
 	if _, err := fmt.Fprintln(table, strings.Join(slices.Delete(slices.Clone(log.Header), 9, 10), "\t")); err != nil {

@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -18,8 +19,9 @@ import (
 )
 
 type AuditEntry struct {
-	Timestamp time.Time
-	Cells     []string
+	Timestamp    time.Time
+	FractionTail string // Significant fractional digits beyond time.Time precision.
+	Cells        []string
 }
 
 type AuditLog struct {
@@ -91,10 +93,12 @@ func startsWithBlankCSVLine(data []byte) bool {
 	return bytes.HasPrefix(data, []byte("\n")) || bytes.HasPrefix(data, []byte("\r\n"))
 }
 
+// time.Parse also accepts single-digit hours and comma fractions.
+var auditTimestamp = regexp.MustCompile(`^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]+)?(Z|[+-]00:00)$`)
+
 func parseAuditEntry(cells []string) (AuditEntry, error) {
 	at, err := time.Parse(time.RFC3339Nano, cells[0])
-	_, offset := at.Zone()
-	if err != nil || offset != 0 {
+	if err != nil || !auditTimestamp.MatchString(cells[0]) {
 		return AuditEntry{}, errors.New("changed_at must be an RFC 3339 UTC timestamp")
 	}
 	_, _, principalValid := principalParts(cells[1])
@@ -133,5 +137,11 @@ func parseAuditEntry(cells []string) (AuditEntry, error) {
 	default:
 		return AuditEntry{}, errors.New("action must be create, update, or delete")
 	}
-	return AuditEntry{Timestamp: at, Cells: cells}, nil
+	entry := AuditEntry{Timestamp: at, Cells: cells}
+	if _, fraction, ok := strings.Cut(cells[0], "."); ok {
+		if end := strings.IndexAny(fraction, "Z+-"); end > 9 {
+			entry.FractionTail = strings.TrimRight(fraction[9:end], "0")
+		}
+	}
+	return entry, nil
 }

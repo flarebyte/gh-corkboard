@@ -5,6 +5,7 @@ meta:
     - escapeAuditCell
     - writeAuditTable
   import_files_list:
+    - cmp
     - fmt
     - github.com/flarebyte/gh-corkboard/internal/board
     - github.com/spf13/cobra

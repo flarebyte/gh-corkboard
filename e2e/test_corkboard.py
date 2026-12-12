@@ -162,6 +162,72 @@ class CorkboardE2E(unittest.TestCase):
                 self.assertEqual(result.stdout, b"")
                 self.assertTrue(result.stderr)
 
+    def test_audit_rejects_invalid_timestamp_spelling(self):
+        self.create("history", "valid")
+        path = self.checkout / ".gh-corkboard/audit.csv"
+        original = path.read_bytes()
+        _, row = original.split(b"\n", 1)
+        _, _, remaining = row.partition(b",")
+        for timestamp in (
+            b"2026-01-01T1:00:00Z",
+            b"2026-01-01T01:00:00,5Z",
+            b"2026-01-01T01:00:00+01:00",
+            b"2026-02-30T01:00:00Z",
+        ):
+            path.write_bytes(original + b'"' + timestamp + b'",' + remaining)
+            for output_format in ("table", "csv"):
+                with self.subTest(timestamp=timestamp, output_format=output_format):
+                    result = self.command(
+                        "audit", "log", "--format", output_format, exit_code=2
+                    )
+                    self.assertEqual(result.stdout, b"")
+                    self.assertIn(b"row 3: changed_at", result.stderr)
+
+    def test_audit_reports_unreadable_log_in_both_formats(self):
+        (self.checkout / ".gh-corkboard/audit.csv").mkdir()
+        for output_format in ("table", "csv"):
+            with self.subTest(output_format=output_format):
+                result = self.command(
+                    "audit", "log", "--format", output_format, exit_code=2
+                )
+                self.assertEqual(result.stdout, b"")
+                self.assertIn(b"audit.csv", result.stderr)
+
+    def test_audit_history_is_worktree_wide(self):
+        agent = "agent:isolated"
+        self.command("access", "principal", "add", agent, principal=OWNER)
+        doc = self.create("deleted", "topic document")
+        self.command("doc", "delete", doc, principal=OWNER)
+        self.command(
+            "doc",
+            "create",
+            "--in",
+            agent,
+            "--name",
+            "private",
+            "--format",
+            "md",
+            principal=agent,
+            body="agent document",
+        )
+        scoped = self.command("doc", "search", "--json", principal=agent)
+        self.assertEqual(
+            [entry["scope"] for entry in json.loads(scoped.stdout)["documents"]],
+            [agent],
+        )
+        history = self.command("audit", "log", "--format", "csv", principal=agent)
+        self.assertEqual(
+            [
+                (row["action"], row["scope"], row["principal"])
+                for row in self.rows(history.stdout)
+            ],
+            [
+                ("create", TOPIC, OWNER),
+                ("delete", TOPIC, OWNER),
+                ("create", agent, agent),
+            ],
+        )
+
     def test_audit_is_independent_in_linked_worktrees(self):
         self.git(
             "-c",

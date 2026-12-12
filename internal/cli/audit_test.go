@@ -94,8 +94,11 @@ func TestAuditOutputValidation(t *testing.T) {
 	const suffix = ",human:owner,create,29b4dd81-af57-4c98-b3f0-ff0bf66da7bb,"
 	first := "2026-01-01T10:00:00Z" + suffix + "early,md,,topic:specs,draft,,,2\n"
 	second := "2026-01-01T11:00:00Z" + suffix + "first-tie,md,,topic:specs,draft,,,2\n"
-	third := "2026-01-01T11:00:00.0Z" + suffix + "second-tie,md,,topic:specs,draft,,,\n"
-	for _, data := range []string{strings.TrimSuffix(testAuditHeader, "\n"), testAuditHeader, testAuditHeader + first + second + third} {
+	third := "2026-01-01T11:00:00.0+00:00" + suffix + "second-tie,md,,topic:specs,draft,,,\n"
+	fine := "2026-01-01T11:00:00.0000000001Z" + suffix + "fine,md,,topic:specs,draft,,,2\n"
+	finer := "2026-01-01T11:00:00.0000000002Z" + suffix + "finer,md,,topic:specs,draft,,,2\n"
+	fineTie := "2026-01-01T11:00:00.00000000010+00:00" + suffix + "fine-tie,md,,topic:specs,draft,,,2\n"
+	for _, data := range []string{strings.TrimSuffix(testAuditHeader, "\n"), testAuditHeader, testAuditHeader + first + second + third + fine + finer + fineTie} {
 		if err := os.WriteFile(path, []byte(data), 0600); err != nil {
 			t.Fatal(err)
 		}
@@ -105,8 +108,8 @@ func TestAuditOutputValidation(t *testing.T) {
 	}
 	table, _ := runAudit(t, 0)
 	lines := strings.Split(table, "\n")
-	for i, name := range []string{"first-tie", "second-tie", "early"} {
-		if !strings.Contains(lines[i+1], name) {
+	for i, name := range []string{"finer", "fine", "fine-tie", "first-tie", "second-tie", "early"} {
+		if !slices.Contains(strings.Fields(lines[i+1]), name) {
 			t.Fatalf("wrong table order: %s", table)
 		}
 	}
