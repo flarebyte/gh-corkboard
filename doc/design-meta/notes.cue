@@ -266,7 +266,13 @@ _proseNotes: [
 		markdown: #"""
 			Planned command: `gh corkboard audit ui` opens a read-only terminal dashboard for the current Git worktree. Use Cobra for the command, Bubble Tea for interaction, Lip Gloss for styling, and Bubbles for the scrollable list.
 
-			Use the validated audit snapshot and the same worktree-wide access rules as `audit log`. Show recent events newest first with the principal, document, timestamp, and change. Users can browse with the keyboard and quit cleanly. An empty log shows an empty state.
+			List all configured topics and registered agents, each marked active or inactive. Start measuring when `audit ui` launches. An audit event marks its topic active when the document belongs to that topic, and marks its agent active when that agent performed the change. Update the indicators as new events arrive. Default to all entries and provide a keyboard toggle that cycles through all, active only, and inactive only.
+
+			Use the validated audit snapshot and the same worktree-wide access rules as `audit log`. Show recent events newest first with the principal, document, timestamp, and change. Users can browse with the keyboard and quit cleanly. With no new events, all configured entries show as inactive.
+
+			Below the activity overview, show the last N distinct documents with activity since launch, defaulting to 10. Order by each document's latest event, newest first. Use its display name in the list and show the latest action, event time, and full acting principal.
+
+			Selecting a document shows a bounded preview of its current stored content in a panel below. Render CSV as a table with column headers and truncate at row boundaries. Indicate when only part of the document is shown. In the preview header, show the full command `gh corkboard --as <principal> doc get <uuid>` using the selected document's UUID and the caller's principal. A preview uses the same registered principal and scope read checks as `doc get`. If no principal was supplied, prompt for one. Show an unavailable state for deleted or unreadable documents while keeping their activity visible.
 			"""#
 	},
 ]
