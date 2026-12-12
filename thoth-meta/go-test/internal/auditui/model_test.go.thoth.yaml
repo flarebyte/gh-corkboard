@@ -3,6 +3,12 @@ meta:
   function_list:
     - TestActivityBandBoundaries
     - TestFiltersAreIndependentAndAlphabetical
+    - TestNewStartsWithInactiveEntitiesAndCountsOnlyNewAuditRows
+    - TestRefreshCannotTruncateActivityAcceptedDuringSession
+    - TestRefreshRejectsAuditLogReplacement
+    - TestRemovedTopicDoesNotHideRegisteredActingAgent
+    - auditCells
   import_files_list:
+    - github.com/flarebyte/gh-corkboard/internal/board
     - testing
   language: go

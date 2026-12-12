@@ -2,16 +2,23 @@ locator: e2e/test_corkboard.py
 meta:
   class_list:
     - CorkboardE2E
-  function_list: []
+  function_list:
+    - CorkboardE2E.test_audit_ui_refreshes_activity_automatically.collect
   import_files_list:
     - concurrent.futures
     - csv
+    - fcntl
     - io
     - json
     - os
     - pathlib
+    - pty
+    - select
+    - struct
     - subprocess
     - tempfile
+    - termios
+    - time
     - unittest
   language: python
   method_list:
@@ -28,6 +35,7 @@ meta:
     - CorkboardE2E.test_audit_lifecycle_through_binary
     - CorkboardE2E.test_audit_rejects_invalid_timestamp_spelling
     - CorkboardE2E.test_audit_reports_unreadable_log_in_both_formats
+    - CorkboardE2E.test_audit_ui_refreshes_activity_automatically
     - CorkboardE2E.test_audit_ui_requires_admin_identity_and_terminal
     - CorkboardE2E.test_concurrent_cli_writers_produce_complete_rows
     - CorkboardE2E.test_empty_history_and_malformed_input
@@ -38,6 +46,7 @@ meta:
     - CorkboardE2E.test_audit_lifecycle_through_binary
     - CorkboardE2E.test_audit_rejects_invalid_timestamp_spelling
     - CorkboardE2E.test_audit_reports_unreadable_log_in_both_formats
+    - CorkboardE2E.test_audit_ui_refreshes_activity_automatically
     - CorkboardE2E.test_audit_ui_requires_admin_identity_and_terminal
     - CorkboardE2E.test_concurrent_cli_writers_produce_complete_rows
     - CorkboardE2E.test_empty_history_and_malformed_input

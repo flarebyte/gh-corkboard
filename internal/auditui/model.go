@@ -30,19 +30,20 @@ type Activity struct {
 }
 
 type model struct {
-	read      SnapshotReader
-	baseline  time.Time
-	snapshot  board.AuditDashboardSnapshot
-	topics    map[string]Activity
-	agents    map[string]Activity
-	topicView Filter
-	agentView Filter
-	viewport  viewport.Model
-	width     int
-	height    int
-	status    string
-	ready     bool
-	quitting  bool
+	read       SnapshotReader
+	baseRows   int
+	refreshing bool
+	snapshot   board.AuditDashboardSnapshot
+	topics     map[string]Activity
+	agents     map[string]Activity
+	topicView  Filter
+	agentView  Filter
+	viewport   viewport.Model
+	width      int
+	height     int
+	status     string
+	ready      bool
+	quitting   bool
 }
 
 type snapshotMsg struct {
@@ -52,7 +53,9 @@ type snapshotMsg struct {
 type tickMsg time.Time
 
 func New(snapshot board.AuditDashboardSnapshot, read SnapshotReader) tea.Model {
-	return model{read: read, baseline: time.Now(), snapshot: snapshot, topics: map[string]Activity{}, agents: map[string]Activity{}, viewport: viewport.New(80, 20)}
+	m := model{read: read, baseRows: len(snapshot.Audit.Entries), snapshot: snapshot, viewport: viewport.New(80, 20)}
+	m.recount()
+	return m
 }
 
 func (m model) Init() tea.Cmd {
@@ -70,10 +73,17 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.ready = true
 		m.viewport.SetContent(m.content())
 	case tickMsg:
-		return m, tea.Batch(m.refresh(), tea.Tick(5*time.Second, func(t time.Time) tea.Msg { return tickMsg(t) }))
+		if !m.refreshing {
+			m.refreshing = true
+			return m, tea.Batch(m.refresh(), tea.Tick(5*time.Second, func(t time.Time) tea.Msg { return tickMsg(t) }))
+		}
+		return m, tea.Tick(5*time.Second, func(t time.Time) tea.Msg { return tickMsg(t) })
 	case snapshotMsg:
+		m.refreshing = false
 		if msg.err != nil {
 			m.status = "Refresh failed: " + msg.err.Error()
+		} else if len(msg.snapshot.Audit.CSV) < len(m.snapshot.Audit.CSV) || !slices.Equal(msg.snapshot.Audit.CSV[:len(m.snapshot.Audit.CSV)], m.snapshot.Audit.CSV) || len(msg.snapshot.Audit.Entries) < len(m.snapshot.Audit.Entries) {
+			m.status = "Refresh failed: audit log changed since dashboard launch"
 		} else {
 			m.snapshot = msg.snapshot
 			m.recount()
@@ -86,7 +96,10 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.quitting = true
 			return m, tea.Quit
 		case "r":
-			return m, m.refresh()
+			if !m.refreshing {
+				m.refreshing = true
+				return m, m.refresh()
+			}
 		case "t":
 			m.topicView = (m.topicView + 1) % 3
 		case "a":
@@ -117,23 +130,24 @@ func (m *model) recount() {
 	for _, agent := range m.snapshot.Agents {
 		m.agents[agent] = Activity{}
 	}
-	for _, event := range m.snapshot.Audit.Entries {
-		if event.Timestamp.Before(m.baseline) {
+	for i, event := range m.snapshot.Audit.Entries {
+		if i < m.baseRows {
 			continue
 		}
 		cells := event.Cells
 		principalKind, principalName, _ := strings.Cut(cells[1], ":")
 		if strings.HasPrefix(cells[7], "topic:") {
 			topic := strings.TrimPrefix(cells[7], "topic:")
-			a := m.topics[topic]
-			a.Writes++
-			a.Chars += parseCount(cells[11])
-			m.topics[topic] = a
+			if a, configured := m.topics[topic]; configured {
+				a.Writes++
+				a.Chars += parseCount(cells[11])
+				m.topics[topic] = a
+			}
 			if principalKind == "agent" {
-				addAgent(m.agents, principalName, cells[11])
+				addAgent(m.agents, "agent:"+principalName, cells[11])
 			}
 		} else if strings.HasPrefix(cells[7], "agent:") {
-			addAgent(m.agents, strings.TrimPrefix(cells[7], "agent:"), cells[11])
+			addAgent(m.agents, cells[7], cells[11])
 		}
 	}
 }
@@ -160,6 +174,9 @@ func glyph(n int) string {
 	return []string{"▁", "▂", "▃", "▄", "▅", "▆", "▇"}[min(6, band(n)-1)]
 }
 func pairs(items map[string]Activity, filter Filter, width int) string {
+	if width < 1 {
+		width = 1
+	}
 	keys := make([]string, 0, len(items))
 	for k := range items {
 		a := items[k]
@@ -173,20 +190,25 @@ func pairs(items map[string]Activity, filter Filter, width int) string {
 	var out strings.Builder
 	line := 0
 	for _, k := range keys {
-		pair := k + " " + glyph(items[k].Writes) + "   "
-		if line > 0 && line+len(pair) > width {
+		name := strings.TrimPrefix(k, "agent:")
+		pair := name + " " + glyph(items[k].Writes) + "   "
+		pairWidth := lipgloss.Width(pair)
+		if line > 0 && line+pairWidth > width {
 			out.WriteByte('\n')
 			line = 0
 		}
 		out.WriteString(pair)
-		line += len(pair)
+		line += pairWidth
 	}
 	return out.String()
 }
 func (m model) content() string {
-	width := max(30, m.width)
-	return fmt.Sprintf("Topics\n%s\n%s\nAgents\n%s\n%s\nRecent documents\n%s\n%s\nSelected document\n%s\n%s",
-		strings.Repeat("─", width), pairs(m.topics, m.topicView, width), strings.Repeat("─", width), pairs(m.agents, m.agentView, width), strings.Repeat("─", width), strings.Repeat("─", width), "Document previews are available in the next milestone.", m.snapshot.Administrator)
+	width := m.width
+	if width < 1 {
+		width = 80
+	}
+	return fmt.Sprintf("Topics\n%s\n%s\nAgents\n%s\n%s\nRecent documents\n%s\nSelected document\n%s\n%s",
+		strings.Repeat("─", width), pairs(m.topics, m.topicView, width), strings.Repeat("─", width), pairs(m.agents, m.agentView, width), strings.Repeat("─", width), strings.Repeat("─", width), "Document previews are available in the next milestone.")
 }
 
 func Run(input io.Reader, output io.Writer, initial board.AuditDashboardSnapshot, read SnapshotReader) error {
