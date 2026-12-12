@@ -1,18 +1,13 @@
 #!/usr/bin/env bash
 # Example display for gh corkboard audit ui
 cat <<'DASHBOARD'
-Topics                                      Activity
+Topics (name · activity)
 ─────────────────────────────────────────────────────
-topic:bugs                                         ▁
-topic:implementation                               ▃
-topic:specs                                        ▅
-topic:testing                                      ▂
+ bugs ▁   implementation ▃   specs ▅   testing ▂
 
-Agents                                      Activity
+Agents (name · activity)
 ─────────────────────────────────────────────────────
-agent:implementation                              ▃
-agent:testing                                      ▂
-agent:thoth_meta                                   ▁
+ implementation ▃   testing ▂   thoth_meta ▁
 
 Recent documents
 ─────────────────────────────────────────────────────

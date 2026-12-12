@@ -266,7 +266,7 @@ _proseNotes: [
 			markdown: #"""
 				Planned command: `gh corkboard audit ui` opens a read-only terminal dashboard for the current Git worktree. Use Cobra, Bubble Tea, Lip Gloss, and Bubbles.
 
-				Show four horizontal sections separated by horizontal rules: topics, agents, recent documents, and the selected document. Sort topic names and agent names alphabetically. Each topic and agent row has one activity scale character aligned on its right. Activity is measured from UI launch and uses read/write counts and changed-character totals as separate indicators.
+				Show four horizontal sections separated by horizontal rules: topics, agents, recent documents, and the selected document. Sort topic names and agent names alphabetically. Pack each section into space-separated name and activity-glyph pairs, wrapping across as few terminal lines as needed. Omit the `topic:` and `agent:` prefixes in these two sections. Give each topic and agent one activity scale character immediately after its name. Activity is measured from UI launch and uses read/write counts and changed-character totals as separate indicators.
 
 				The recent document section lists the last N active documents, defaulting to 10, ordered by latest event. Each row shows a multi-character activity mark for changed-character volume, document format, display title, and latest acting agent. Do not show raw activity counts or document UUIDs in the list.
 
