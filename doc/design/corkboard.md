@@ -477,6 +477,12 @@ gh corkboard audit log --help
 | update | 2026-01-01T12:01:00Z | ["status"] | 0 | md | 29b4dd81-af57-4c98-b3f0-ff0bf66da7bb | review-notes | draft | human:owner |  | topic:testing | approved |
 | delete | 2026-01-01T12:02:00Z |  | 2 | md | 29b4dd81-af57-4c98-b3f0-ff0bf66da7bb | review-notes |  | agent:testing |  | topic:testing | approved |
 
+#### Audit dashboard
+
+Planned command: `gh corkboard audit ui` opens a read-only terminal dashboard for the current Git worktree. Use Cobra for the command, Bubble Tea for interaction, Lip Gloss for styling, and Bubbles for the scrollable list.
+
+Use the validated audit snapshot and the same worktree-wide access rules as `audit log`. Show recent events newest first with the principal, document, timestamp, and change. Users can browse with the keyboard and quit cleanly. An empty log shows an empty state.
+
 ### Document formatting
 
 #### Automatic formatting on write

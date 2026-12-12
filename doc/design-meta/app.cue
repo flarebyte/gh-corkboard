@@ -62,7 +62,7 @@ reports: [{
 			notes: ["board.patching"]
 		}, {
 			title: "Document audit log"
-			notes: ["board.audit", "board.audit.example", "board.audit.cli", "board.audit.acceptance"]
+			notes: ["board.audit", "board.audit.ui", "board.audit.example", "board.audit.cli", "board.audit.acceptance"]
 		}, {
 			title: "Retention"
 			notes: ["board.retention", "board.retention.archive-workflow"]

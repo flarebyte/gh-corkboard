@@ -260,4 +260,13 @@ _proseNotes: [
 			Resolve the current Git worktree and read a snapshot under its shared board lock. Release the lock before validation and formatting. Accept no filename. A missing log on an initialized board or a valid header-only log produces headers with no rows. Validate all rows before emitting anything. Report usage, worktree, file and CSV errors on stderr with exit 2. Help works without a board. CSV mode preserves validated file bytes and order. Table mode sorts by timestamp descending with stable ties, shows status transitions and field names, and escapes line breaks and terminal controls.
 			"""#
 	},
+	{
+		name:  "board.audit.ui"
+		title: "Audit dashboard"
+		markdown: #"""
+			Planned command: `gh corkboard audit ui` opens a read-only terminal dashboard for the current Git worktree. Use Cobra for the command, Bubble Tea for interaction, Lip Gloss for styling, and Bubbles for the scrollable list.
+
+			Use the validated audit snapshot and the same worktree-wide access rules as `audit log`. Show recent events newest first with the principal, document, timestamp, and change. Users can browse with the keyboard and quit cleanly. An empty log shows an empty state.
+			"""#
+	},
 ]
