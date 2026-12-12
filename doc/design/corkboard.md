@@ -484,9 +484,9 @@ Planned command: `gh corkboard audit ui` opens a read-only terminal dashboard fo
 
 Show four horizontal sections separated by horizontal rules: topics, agents, recent documents, and the selected document. Sort topic names and agent names alphabetically. Pack each section into space-separated name and activity-glyph pairs, wrapping across as few terminal lines as needed. Omit the `topic:` and `agent:` prefixes in these two sections. Give each topic and agent one activity scale character immediately after its name. Activity is measured from UI launch and uses read/write counts and changed-character totals as separate indicators.
 
-The recent document section lists the last N active documents, defaulting to 10, ordered by latest event. Each row shows a multi-character activity mark for changed-character volume, then a single-character scale for read/write event count, followed by document format, display title, and latest acting agent. Do not show raw activity counts or document UUIDs in the list.
+The recent document section lists the last N active documents, defaulting to 10, ordered by latest event. Each row shows a multi-character activity mark for changed-character volume, then a single-character scale for read/write event count, followed by document format, display title, scope, and latest acting agent. Do not show raw activity counts or document UUIDs in the list.
 
-The final section previews the selected document. Render CSV content as a table and bound the preview length. Show the full `gh corkboard --as <principal> doc get <uuid>` command in the preview header. Use the existing validated audit snapshot and worktree-wide audit access rules. Read document content using the selected caller's normal `doc get` permissions.
+The final section previews the selected document. Render CSV content as a table and bound the preview length. Show the full `gh corkboard --as <principal> doc get <uuid>` command in the preview header, then display all available document metadata. Separate the metadata block from the content preview with a dotted horizontal rule. Use the existing validated audit snapshot and worktree-wide audit access rules. Read document content using the selected caller's normal `doc get` permissions.
 
 #### Audit dashboard layout example
 
@@ -504,14 +504,23 @@ Agents (name · activity)
 
 Recent documents
 ─────────────────────────────────────────────────────
-Chars  Count  Type  Title                         Latest agent
-▰▰▰▰   ▃      md    audit-dashboard               agent:implementation
-▰▰     ▂      csv   validation-cases              agent:testing
-▰      ▁      md    release-checklist              agent:thoth_meta
+Chars  Count  Type  Title                 Scope              Latest agent
+▰▰▰▰   ▃      md    audit-dashboard       topic:implementation agent:implementation
+▰▰     ▂      csv   validation-cases      topic:testing       agent:testing
+▰      ▁      md    release-checklist    topic:release       agent:thoth_meta
 
 Selected document
 ─────────────────────────────────────────────────────
 gh corkboard --as agent:implementation doc get 2a0bdcc4-0d64-4ca1-894d-74c66f9d58ec
+id: 2a0bdcc4-0d64-4ca1-894d-74c66f9d58ec
+name: audit-dashboard
+format: md
+schemaId: milestone-spec
+scope: topic:implementation
+status: active
+assignee: agent:implementation
+
+······················································
 
 # Audit dashboard
 Use a bounded preview of the selected document here.
