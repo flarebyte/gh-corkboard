@@ -35,7 +35,7 @@ func Run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	var jsonOutput bool
 	root.PersistentFlags().StringVar(&actor, "as", "", "Select the caller for a board command")
 	root.PersistentFlags().BoolVar(&jsonOutput, "json", false, "Emit JSON for supported results")
-	root.AddCommand(initCommand(&actor, &jsonOutput), accessCommand(&actor, &jsonOutput), docCommand(&actor, &jsonOutput), schemaCommand(&actor, &jsonOutput), indexCommand(&actor, &jsonOutput), snapshotCommand(&actor), auditCommand(&jsonOutput))
+	root.AddCommand(initCommand(&actor, &jsonOutput), accessCommand(&actor, &jsonOutput), docCommand(&actor, &jsonOutput), schemaCommand(&actor, &jsonOutput), indexCommand(&actor, &jsonOutput), snapshotCommand(&actor), auditCommand(&jsonOutput, root.PersistentFlags().Lookup("as")))
 	var helpTarget *cobra.Command
 	root.SetHelpCommand(&cobra.Command{
 		Use:   "help [<command> ...]",

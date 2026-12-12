@@ -7,9 +7,13 @@ meta:
   import_files_list:
     - cmp
     - fmt
+    - github.com/flarebyte/gh-corkboard/internal/auditui
     - github.com/flarebyte/gh-corkboard/internal/board
     - github.com/spf13/cobra
+    - github.com/spf13/pflag
+    - golang.org/x/term
     - io
+    - os
     - slices
     - strconv
     - strings

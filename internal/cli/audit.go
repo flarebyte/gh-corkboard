@@ -4,17 +4,21 @@ import (
 	"cmp"
 	"fmt"
 	"io"
+	"os"
 	"slices"
 	"strconv"
 	"strings"
 	"text/tabwriter"
 	"unicode"
 
+	"github.com/flarebyte/gh-corkboard/internal/auditui"
 	"github.com/flarebyte/gh-corkboard/internal/board"
 	"github.com/spf13/cobra"
+	"github.com/spf13/pflag"
+	"golang.org/x/term"
 )
 
-func auditCommand(jsonOutput *bool) *cobra.Command {
+func auditCommand(jsonOutput *bool, asFlag *pflag.Flag) *cobra.Command {
 	group := &cobra.Command{Use: "audit", Short: "Inspect document change history"}
 	var format string
 	log := &cobra.Command{
@@ -44,6 +48,27 @@ func auditCommand(jsonOutput *bool) *cobra.Command {
 	}
 	log.Flags().StringVar(&format, "format", "table", "Output format (table or csv)")
 	group.AddCommand(log)
+	group.AddCommand(&cobra.Command{
+		Use: "ui", Short: "Open the live audit dashboard", Args: cobra.NoArgs,
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			if asFlag.Changed {
+				return fmt.Errorf("audit ui runs as the board administrator and does not accept --as")
+			}
+			if *jsonOutput {
+				return fmt.Errorf("audit ui does not support --json")
+			}
+			if !term.IsTerminal(int(os.Stdin.Fd())) || !term.IsTerminal(int(os.Stdout.Fd())) {
+				return fmt.Errorf("audit ui requires an interactive terminal; use audit log for noninteractive output")
+			}
+			initial, err := board.ReadAuditDashboardSnapshot("")
+			if err != nil {
+				return err
+			}
+			return auditui.Run(os.Stdin, os.Stdout, initial, func() (board.AuditDashboardSnapshot, error) {
+				return board.ReadAuditDashboardSnapshot("")
+			})
+		},
+	})
 	return group
 }
 

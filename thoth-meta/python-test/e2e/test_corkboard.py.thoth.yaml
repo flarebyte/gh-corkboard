@@ -28,6 +28,7 @@ meta:
     - CorkboardE2E.test_audit_lifecycle_through_binary
     - CorkboardE2E.test_audit_rejects_invalid_timestamp_spelling
     - CorkboardE2E.test_audit_reports_unreadable_log_in_both_formats
+    - CorkboardE2E.test_audit_ui_requires_admin_identity_and_terminal
     - CorkboardE2E.test_concurrent_cli_writers_produce_complete_rows
     - CorkboardE2E.test_empty_history_and_malformed_input
   testcase_titles_list:
@@ -37,5 +38,6 @@ meta:
     - CorkboardE2E.test_audit_lifecycle_through_binary
     - CorkboardE2E.test_audit_rejects_invalid_timestamp_spelling
     - CorkboardE2E.test_audit_reports_unreadable_log_in_both_formats
+    - CorkboardE2E.test_audit_ui_requires_admin_identity_and_terminal
     - CorkboardE2E.test_concurrent_cli_writers_produce_complete_rows
     - CorkboardE2E.test_empty_history_and_malformed_input

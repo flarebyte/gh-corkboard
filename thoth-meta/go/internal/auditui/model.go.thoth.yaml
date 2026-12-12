@@ -1,0 +1,21 @@
+locator: internal/auditui/model.go
+meta:
+  function_list:
+    - New
+    - Run
+    - addAgent
+    - band
+    - glyph
+    - pairs
+    - parseCount
+  import_files_list:
+    - fmt
+    - github.com/charmbracelet/bubbles/viewport
+    - github.com/charmbracelet/bubbletea
+    - github.com/charmbracelet/lipgloss
+    - github.com/flarebyte/gh-corkboard/internal/board
+    - io
+    - slices
+    - strings
+    - time
+  language: go

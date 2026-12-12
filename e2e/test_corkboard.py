@@ -162,6 +162,14 @@ class CorkboardE2E(unittest.TestCase):
                 self.assertEqual(result.stdout, b"")
                 self.assertTrue(result.stderr)
 
+    def test_audit_ui_requires_admin_identity_and_terminal(self):
+        result = self.command("audit", "ui", exit_code=2)
+        self.assertEqual(result.stdout, b"")
+        self.assertIn(b"interactive terminal", result.stderr)
+        result = self.command("audit", "ui", principal=OWNER, exit_code=2)
+        self.assertEqual(result.stdout, b"")
+        self.assertIn(b"does not accept --as", result.stderr)
+
     def test_audit_rejects_invalid_timestamp_spelling(self):
         self.create("history", "valid")
         path = self.checkout / ".gh-corkboard/audit.csv"
