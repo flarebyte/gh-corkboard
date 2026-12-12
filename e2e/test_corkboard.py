@@ -6,6 +6,7 @@ import json
 import os
 import subprocess
 import tempfile
+import time
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -161,6 +162,145 @@ class CorkboardE2E(unittest.TestCase):
                 )
                 self.assertEqual(result.stdout, b"")
                 self.assertTrue(result.stderr)
+
+    def test_audit_ui_requires_admin_identity_and_terminal(self):
+        result = self.command("audit", "ui", exit_code=2)
+        self.assertEqual(result.stdout, b"")
+        self.assertIn(b"interactive terminal", result.stderr)
+        result = self.command("audit", "ui", principal=OWNER, exit_code=2)
+        self.assertEqual(result.stdout, b"")
+        self.assertIn(b"does not accept --as", result.stderr)
+
+    @unittest.skipIf(os.name == "nt", "PTY support is POSIX-only")
+    def test_audit_ui_refreshes_activity_automatically(self):
+        import fcntl
+        import pty
+        import select
+        import struct
+        import termios
+
+        nested = self.checkout / "nested"
+        nested.mkdir()
+        master, slave = pty.openpty()
+        fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", 40, 160, 0, 0))
+        env = os.environ.copy()
+        env["TERM"] = "xterm-256color"
+        process = subprocess.Popen(
+            [self.binary, "audit", "ui"],
+            cwd=nested,
+            env=env,
+            stdin=slave,
+            stdout=slave,
+            stderr=slave,
+            close_fds=True,
+        )
+        os.close(slave)
+        output = bytearray()
+
+        def collect(seconds):
+            deadline = time.monotonic() + seconds
+            while time.monotonic() < deadline:
+                ready, _, _ = select.select(
+                    [master], [], [], min(0.2, deadline - time.monotonic())
+                )
+                if not ready:
+                    continue
+                try:
+                    output.extend(os.read(master, 65536))
+                except OSError:
+                    break
+
+        try:
+            deadline = time.monotonic() + 5
+            while time.monotonic() < deadline and b"testing \xe2\x96\x81" not in output:
+                collect(0.25)
+            self.assertIn(
+                b"testing \xe2\x96\x81",
+                output,
+                "dashboard did not render its initial topic row",
+            )
+            refresh_start = len(output)
+            first = self.create("ui-first", "one")
+            self.command(
+                "doc", "update", first, "--description", "second write", principal=OWNER
+            )
+            deadline = time.monotonic() + 8
+            while (
+                time.monotonic() < deadline
+                and b"\xe2\x96\x82" not in output[refresh_start:]
+            ):
+                collect(0.25)
+            self.assertIn(
+                b"\xe2\x96\x82",
+                output[refresh_start:],
+                "topic count did not refresh after two writes",
+            )
+            self.assertIn(
+                b"ui-first",
+                output[refresh_start:],
+                "recent document list did not show the catalog title",
+            )
+            os.write(master, b"\r")
+            preview_deadline = time.monotonic() + 5
+            expected_command = f"doc get {first}".encode()
+            while (
+                time.monotonic() < preview_deadline and expected_command not in output
+            ):
+                collect(0.25)
+            self.assertIn(
+                expected_command,
+                output,
+                "Markdown preview did not show its retrieval command",
+            )
+            self.assertIn(
+                b"one", output, "Markdown preview did not show document content"
+            )
+            os.write(master, b"p")
+            collect(0.25)
+            self.assertIn(b"Preview hidden", output, "p did not hide the preview")
+            os.write(master, b"p")
+            csv_doc = json.loads(
+                self.command(
+                    "doc",
+                    "create",
+                    "--in",
+                    TOPIC,
+                    "--name",
+                    "ui-csv",
+                    "--format",
+                    "csv",
+                    "--json",
+                    principal=OWNER,
+                    body="name,value\nalpha,1\n",
+                ).stdout
+            )["id"]
+            csv_deadline = time.monotonic() + 8
+            while time.monotonic() < csv_deadline and b"ui-csv" not in output:
+                collect(0.25)
+            self.assertIn(
+                b"ui-csv", output, "CSV document did not appear after refresh"
+            )
+            os.write(master, b"\x1b[A\r")
+            csv_preview_deadline = time.monotonic() + 5
+            while time.monotonic() < csv_preview_deadline and b"alpha" not in output:
+                collect(0.25)
+            self.assertIn(
+                csv_doc.encode(),
+                output,
+                "CSV preview did not show selected document metadata",
+            )
+            self.assertIn(b"name", output, "CSV preview did not render its header")
+            self.assertIn(b"alpha", output, "CSV preview did not render a data row")
+            os.write(master, b"\x1b")
+            collect(0.25)
+            os.write(master, b"q")
+            process.wait(timeout=5)
+            self.assertEqual(process.returncode, 0)
+        finally:
+            if process.poll() is None:
+                process.terminate()
+                process.wait(timeout=5)
+            os.close(master)
 
     def test_audit_rejects_invalid_timestamp_spelling(self):
         self.create("history", "valid")

@@ -1,5 +1,6 @@
 locator: internal/board/init.go
 meta:
+  architecture_notes: Staging keeps a partially prepared board at a separate path before publication. Initialization checks existing state before treating it as ready.
   function_list:
     - Init
     - ensureIgnored
@@ -19,3 +20,7 @@ meta:
     - os/exec
     - strings
   language: go
+  purpose: Initialize the board in a Git worktree.
+  responsibilities:
+    - Stage default board directories and metadata before publishing them.
+    - Validate existing state on repeated initialization and maintain Git ignore coverage.

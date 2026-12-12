@@ -1,5 +1,6 @@
 locator: internal/cli/access.go
 meta:
+  architecture_notes: The CLI owns argument and output adaptation. The board layer authorizes access operations and persists policy.
   function_list:
     - accessCommand
     - accessExample
@@ -13,3 +14,7 @@ meta:
     - strings
     - text/tabwriter
   language: go
+  purpose: Expose board identity, principal, topic, and grant operations through the CLI.
+  responsibilities:
+    - Bind access subcommands to locked board calls.
+    - Render access results as readable text or JSON and provide command examples.

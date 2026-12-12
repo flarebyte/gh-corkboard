@@ -1,0 +1,17 @@
+locator: internal/board/document_preview_test.go
+meta:
+  architecture_notes: The tests load previews through the normal shared board lock in a temporary Git worktree.
+  function_list:
+    - TestDocumentPreviewUsesReadPermissionAndBoundedUTF8
+    - isValidUTF8
+  import_files_list:
+    - errors
+    - github.com/flarebyte/gh-corkboard/internal/testrepo
+    - strings
+    - testing
+    - unicode/utf8
+  language: go
+  purpose: Verify administrator authorization and UTF-8 bounds for document previews.
+  responsibilities:
+    - Check that a registered member with read permission cannot load the administrator preview.
+    - Exercise a missing document ID and a byte cutoff inside a UTF-8 character.

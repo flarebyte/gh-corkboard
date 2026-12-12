@@ -1,5 +1,6 @@
 locator: internal/cli/init.go
 meta:
+  architecture_notes: The board package owns filesystem staging, validation, and ignore updates.
   function_list:
     - initCommand
   import_files_list:
@@ -8,3 +9,7 @@ meta:
     - github.com/flarebyte/gh-corkboard/internal/board
     - github.com/spf13/cobra
   language: go
+  purpose: Expose board initialization through the CLI.
+  responsibilities:
+    - Pass the caller and current worktree context to board initialization.
+    - Report the initialization result in text or JSON.

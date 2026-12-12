@@ -1,5 +1,6 @@
 locator: internal/board/inventory.go
 meta:
+  architecture_notes: Scope reads use anchored directory handles. The inventory supplies observations to audit and resync without changing files.
   function_list:
     - fileDigest
   import_files_list:
@@ -9,3 +10,10 @@ meta:
     - os
     - path
   language: go
+  method_list:
+    - accessinventory
+    - accessscanScope
+  purpose: Inventory on-disk documents for index inspection and reconciliation.
+  responsibilities:
+    - Scan registered scopes for supported document filenames and calculate file digests.
+    - Report unexpected and unsafe filesystem entries as index findings.

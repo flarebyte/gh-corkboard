@@ -1,0 +1,17 @@
+locator: internal/board/audit_dashboard.go
+meta:
+  architecture_notes: The snapshot supplies live document membership and public list fields. The selected body uses a separate authorized preview read.
+  function_list:
+    - ReadAuditDashboardSnapshot
+  import_files_list:
+    - errors
+    - fmt
+    - io
+    - os
+    - slices
+  language: go
+  purpose: Load the board state that drives the terminal audit dashboard.
+  responsibilities:
+    - Resolve the first configured administrator in principal ID order and list configured topics and agents.
+    - Read current catalog metadata and audit bytes under one shared board lock.
+    - Validate the copied history before returning the snapshot.

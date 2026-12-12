@@ -1,5 +1,6 @@
 locator: internal/board/schemas.go
 meta:
+  architecture_notes: Schema identity includes document format. Mutations require administrator access and an exclusive lock.
   function_list:
     - compileSchema
   import_files_list:
@@ -13,3 +14,19 @@ meta:
     - os
     - strings
   language: go
+  method_list:
+    - accessDeleteSchema
+    - accessGetSchema
+    - accessListSchemas
+    - accessWriteSchema
+    - accesscheckSchemaUnused
+    - accessfindBinding
+    - accessopenSchema
+    - accessrequireAdminEdit
+    - accessschemaRoot
+    - schemaKeyfilename
+    - schemaKeyvalidate
+  purpose: Manage the board's registered document schemas.
+  responsibilities:
+    - Resolve format and schema IDs and list or stream stored schemas.
+    - Compile schemas before storing them and check references before deleting them.

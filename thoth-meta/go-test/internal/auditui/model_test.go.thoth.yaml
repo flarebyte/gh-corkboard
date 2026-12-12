@@ -1,0 +1,30 @@
+locator: internal/auditui/model_test.go
+meta:
+  architecture_notes: Direct Bubble Tea messages exercise the model without relying on terminal timing.
+  function_list:
+    - TestActivityBandBoundaries
+    - TestDocumentFocusSelectionAndRefreshReconciliation
+    - TestFiltersAreIndependentAndAlphabetical
+    - TestNewStartsWithInactiveEntitiesAndCountsOnlyNewAuditRows
+    - TestPreviewIgnoresSupersededResponse
+    - TestPreviewLoadsAsynchronouslyTogglesAndEscapesContent
+    - TestRecentDocumentsAggregateSortAndBackfill
+    - TestRefreshCannotTruncateActivityAcceptedDuringSession
+    - TestRefreshRejectsAuditLogReplacement
+    - TestRemovedTopicDoesNotHideRegisteredActingAgent
+    - TestRenderCSVPreviewShowsHeaderCompleteRowsAndTruncation
+    - auditCells
+    - mustTime
+  import_files_list:
+    - charm.land/bubbletea/v2
+    - fmt
+    - github.com/flarebyte/gh-corkboard/internal/board
+    - slices
+    - strings
+    - testing
+    - time
+  language: go
+  purpose: Verify audit dashboard state and rendering with synthetic snapshots.
+  responsibilities:
+    - Exercise activity bands, filters, ranking, and selection during refresh.
+    - Verify preview selection, visibility, terminal escaping, and stale response handling.

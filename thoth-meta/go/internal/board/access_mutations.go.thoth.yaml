@@ -1,5 +1,6 @@
 locator: internal/board/access_mutations.go
 meta:
+  architecture_notes: Scope directory and policy changes are coordinated through the policy save path. An interrupted creation can leave an empty directory that a later create can recover.
   function_list:
     - checkOrphanScope
     - checkRole
@@ -10,3 +11,14 @@ meta:
     - os
     - slices
   language: go
+  method_list:
+    - accessAddPrincipal
+    - accessChangeGrant
+    - accessCreateTopic
+    - accessDeleteTopic
+    - accessSetRole
+    - accessmakeScope
+  purpose: Manage changes to board principals, topics, and scope grants.
+  responsibilities:
+    - Create principals and topics and update roles or grants.
+    - Check catalog references before removing topic scopes.

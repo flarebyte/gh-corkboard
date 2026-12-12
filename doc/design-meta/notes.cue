@@ -108,9 +108,9 @@ _proseNotes: [
 		name:  "board.dependencies"
 		title: "Dependency choices and review scope"
 		markdown: #"""
-			Start with the five direct modules in the dependency table. Cobra follows the command framework used by `gh-flarebyte`, including explicit stdout and stderr streams. The reviewed revisions use Go 1.26.0 or newer because of `golang.org/x/sys`. Keep `golang.org/x/text` at v0.41.0 or later as an indirect requirement. [x/text advisory](https://pkg.go.dev/vuln/GO-2026-6629)
+			Track every direct runtime dependency in the dependency table with its exact version, minimum Go version, license, upstream repository, purpose, and security review. Cobra follows the command framework used by `gh-flarebyte`, including explicit stdout and stderr streams. Corkboard targets Go 1.26.11. Keep directly imported `golang.org/x/text` at v0.41.0 or later for GO-2026-6629. [x/text advisory](https://pkg.go.dev/vuln/GO-2026-6629)
 
-			The review on 2026-11-21 checked exact versions and used the 100-star floor from the neighboring project. A temporary Go module exercised Cobra help, the Markdown heading parser, offline JSON Schema loading, and strict unified diff application. The macOS, Linux, and Windows package import lists contained eight third-party modules in total. OSV returned no matching advisories for their selected versions. The broader module metadata included tooling requirements with advisories outside those imports. Scan the final application's imports when they exist. [OSV](https://osv.dev/) · [Go Vulnerability Database](https://pkg.go.dev/vuln/)
+			The 2026-12-12 review selected Bubble Tea v2.2.0, Bubbles v2.2.2, and Lip Gloss v2.1.1 after Dependency Pulse checks. Each selected release requires Go 1.26.0. Bubble Tea v2.3.0 was available but too recently released to pass the release-age check; v2.2.0 was the newest reviewed release. The selected set passed Dependency Pulse, and `govulncheck` found no known vulnerabilities in the resolved module graph. Bubble Tea v2.2.0 includes the fix for [GHSA-qc58-pfg9-7pph](https://github.com/charmbracelet/bubbletea/security/advisories/GHSA-qc58-pfg9-7pph). The v2 module paths and migration follow the [official upgrade guide](https://github.com/charmbracelet/bubbletea/blob/main/UPGRADE_GUIDE_V2.md). [Go Vulnerability Database](https://pkg.go.dev/vuln/)
 			"""#
 	},
 	{
@@ -260,4 +260,17 @@ _proseNotes: [
 			Resolve the current Git worktree and read a snapshot under its shared board lock. Release the lock before validation and formatting. Accept no filename. A missing log on an initialized board or a valid header-only log produces headers with no rows. Validate all rows before emitting anything. Report usage, worktree, file and CSV errors on stderr with exit 2. Help works without a board. CSV mode preserves validated file bytes and order. Table mode sorts by timestamp descending with stable ties, shows status transitions and field names, and escapes line breaks and terminal controls.
 			"""#
 	},
+	{
+		name:  "board.audit.ui"
+			title: "Audit dashboard"
+			markdown: #"""
+				Planned command: `gh corkboard audit ui` opens a read-only terminal dashboard for the current Git worktree. Use Cobra, Bubble Tea, Lip Gloss, and Bubbles.
+
+				Show four horizontal sections separated by horizontal rules: topics, agents, recent documents, and the selected document. Sort topic names and agent names alphabetically. Pack each section into space-separated name and activity-glyph pairs, wrapping across as few terminal lines as needed. Omit the `topic:` and `agent:` prefixes in these two sections. Give each topic and agent one activity scale character immediately after its name. That single indicator represents the write-event count. Measure activity from UI launch. A topic or agent is active when it appears in at least one audit event since UI launch. Each event marks its acting agent active. Topic-scoped document events also mark that topic active. Agent-scoped events mark only their agent active. For activity scales, count each write event and sum changed characters. Treat an unavailable character count as zero. Provide independent active/inactive visibility toggles for the topic and agent sections. Recommended shortcuts are `t` to cycle topic visibility through all, active, and inactive, `a` to cycle agent visibility through all, active, and inactive, Up/Down to select a document, Enter to open its preview, `p` to toggle the preview panel, Esc to clear the selection, `r` to refresh immediately, and `q` to quit. Refresh automatically when the audit file changes, or poll for changes at least every five seconds. The document list shows write-event count and changed-character total as separate indicators.
+
+				The recent document section lists the last N active documents, defaulting to 10, ordered by latest event. Each row shows a multi-character activity mark for changed-character volume, then a single-character scale for write-event count, followed by document format, display title, scope, and latest acting agent. Do not show raw activity counts or document UUIDs in the list.
+
+				The final section previews the selected document. Render CSV content as a table and bound the preview length. Show the full `gh corkboard --as <principal> doc get <uuid>` command in the preview header, then display all document metadata fields available from the catalog and audit record. Provide a keyboard toggle to hide and show the preview panel. Separate the metadata block from the content preview with a dotted horizontal rule. Use the existing validated audit snapshot and worktree-wide audit access rules. The recent-document list is keyboard selectable. `audit ui` always runs as the configured board administrator and takes no `--as` principal. Use that administrator identity and its normal `doc get` permissions for previews. Omit deleted documents from the recent document list.
+				"""#
+		},
 ]

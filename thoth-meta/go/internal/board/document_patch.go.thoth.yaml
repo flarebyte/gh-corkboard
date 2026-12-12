@@ -1,7 +1,14 @@
 locator: internal/board/document_patch.go
 meta:
+  architecture_notes: Patch application holds the exclusive board lock and shares update handling for body replacement, catalog state, and audit history.
   function_list: []
   import_files_list:
     - errors
     - github.com/flarebyte/gh-corkboard/internal/docformat
   language: go
+  method_list:
+    - documentsPatch
+  purpose: Apply an authorized patch against a specific stored document revision.
+  responsibilities:
+    - Check scope write permission and the requested base revision.
+    - Apply and format patched content before committing it through the document update path.

@@ -15,6 +15,33 @@ PIPELINES = {
 
 
 class ThothMetaTest(unittest.TestCase):
+    def test_source_metadata_has_required_annotations(self):
+        metadata_dir = ROOT / "thoth-meta"
+        self.assertTrue(metadata_dir.is_dir(), "Add the thoth-meta/ directory.")
+        required = ("purpose", "responsibilities", "architecture_notes")
+        missing = []
+        for path in metadata_dir.rglob("*.thoth.yaml"):
+            parts = path.relative_to(metadata_dir).parts
+            if any(part in {"go-test", "python-test", "e2e"} for part in parts):
+                continue
+            metadata = path.read_text(encoding="utf-8")
+            absent = []
+            for field in required:
+                if field == "responsibilities":
+                    present = re.search(
+                        r"(?m)^  responsibilities:\s*$", metadata
+                    ) and re.search(r"(?m)^    -\s+\S", metadata)
+                else:
+                    present = re.search(rf"(?m)^  {field}:\s*\S", metadata)
+                if not present:
+                    absent.append(field)
+            if absent:
+                missing.append(f"{path.relative_to(ROOT)}: {', '.join(absent)}")
+        self.assertFalse(
+            missing,
+            "Source metadata is missing required annotations:\n" + "\n".join(missing),
+        )
+
     def test_go_metadata_count_matches_source_count(self):
         sources = subprocess.check_output(
             [

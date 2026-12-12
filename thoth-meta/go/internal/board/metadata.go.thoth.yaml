@@ -1,5 +1,6 @@
 locator: internal/board/metadata.go
 meta:
+  architecture_notes: Schema resources ship with the executable so board metadata validation can run offline.
   function_list: []
   import_files_list:
     - embed
@@ -10,3 +11,7 @@ meta:
     - io
     - os
   language: go
+  purpose: Load bounded, schema-validated board metadata.
+  responsibilities:
+    - Read regular files with size limits and decode them with strict JSON rules.
+    - Validate access and catalog records against embedded schemas before returning typed values.

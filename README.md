@@ -57,6 +57,19 @@ gh corkboard --as human:owner doc search --milestone 'v1/*' \
 
 Run `gh corkboard help` or `gh corkboard help doc update` for command syntax. Commands that support `--json` return structured results. Plain `doc get` and `schema get` write stored bytes. `snapshot create` writes a binary ZIP. Exit status `1` means a finding or malformed input, and `2` means a usage, permission, or operational error.
 
+## Inspect document changes
+
+If your installed release does not include `audit`, use the source installation above. From an initialized worktree, read the document history as a table or export its CSV. History covers saved creates, updates, patches, and deletes across the worktree. It uses access to the board files and requires no registered principal.
+
+```sh
+gh corkboard audit log
+gh corkboard audit log --format csv
+```
+
+Run `gh corkboard audit ui` in an interactive terminal to watch activity since launch. The dashboard uses the configured board administrator and rejects `--as`. It refreshes every five seconds and lists up to ten recently changed documents that still exist.
+
+Press `t` or `a` to cycle the topic or agent filter. Use Up and Down to move between documents, Enter to open a preview, `p` to hide or show it, and Esc to clear the selection. Press `r` to refresh immediately or `q` to quit. The preview shows metadata, renders CSV as a table, and includes a `doc get` command for the complete document.
+
 ## Documentation
 
 - [Command reference](doc/design/corkboard.md#command-interface) and [workflow examples](doc/design/corkboard.md#use-cases)

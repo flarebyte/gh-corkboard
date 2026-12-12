@@ -1,5 +1,6 @@
 locator: internal/board/document_update.go
 meta:
+  architecture_notes: Revisions describe stored bytes. Changing archived content returns it to draft when no explicit status is supplied.
   function_list:
     - ValidateRevision
     - checkRevision
@@ -19,3 +20,18 @@ meta:
     - strings
     - unicode/utf8
   language: go
+  method_list:
+    - documentrecordDigest
+    - documentsUpdate
+    - documentsapplyUpdate
+    - documentscommitUpdate
+    - documentsopenUpdateSource
+    - documenttrackReplacement
+    - updateOptionseditsReview
+    - updateOptionsneedsStatus
+    - updateOptionsneedsWrite
+    - updateOptionsvalidate
+  purpose: Apply document body, lifecycle, and review changes.
+  responsibilities:
+    - Validate update options, permissions, and the optional revision precondition.
+    - Commit replacements and catalog metadata and record changes in the audit log.

@@ -1,8 +1,13 @@
 locator: internal/docformat/json_merge.go
 meta:
+  architecture_notes: Merge operates on decoded JSON values and returns normalized bytes through the shared encoder.
   function_list:
     - mergeJSON
     - mergeValue
   import_files_list:
     - fmt
   language: go
+  purpose: Apply RFC 7396 merge patches to JSON document values.
+  responsibilities:
+    - Decode the target and patch with the shared JSON parser.
+    - Merge object members, remove members with null patch values, and replace values for non-object patches.

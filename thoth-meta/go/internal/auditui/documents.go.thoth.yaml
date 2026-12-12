@@ -1,0 +1,21 @@
+locator: internal/auditui/documents.go
+meta:
+  architecture_notes: The catalog supplies current titles and scope. The audit event supplies the latest actor, and the document ID keeps focus stable as rows move.
+  function_list:
+    - characterMark
+    - recentDocuments
+    - renderDocuments
+    - truncate
+  import_files_list:
+    - charm.land/lipgloss/v2
+    - fmt
+    - github.com/flarebyte/gh-corkboard/internal/board
+    - slices
+    - strconv
+    - strings
+    - unicode/utf8
+  language: go
+  purpose: Summarize recent document activity for the dashboard list.
+  responsibilities:
+    - Aggregate writes and character changes by document ID since launch.
+    - Rank live catalog documents by their latest audit event and render the first ten with activity glyphs.

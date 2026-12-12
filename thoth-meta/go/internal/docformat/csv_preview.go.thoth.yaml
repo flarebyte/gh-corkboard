@@ -1,0 +1,15 @@
+locator: internal/docformat/csv_preview.go
+meta:
+  architecture_notes: The caller supplies whether the byte prefix ends before EOF. A trailing record without a terminator is excluded when more bytes are known to follow.
+  function_list:
+    - ParseCSVPreview
+    - parsePreviewPrefix
+  import_files_list:
+    - errors
+    - strings
+    - unicode/utf8
+  language: go
+  purpose: Parse complete CSV records from a bounded document prefix.
+  responsibilities:
+    - Find record boundaries across quoted cells and quoted line breaks.
+    - Apply the preview record limit and validate the retained prefix using the CSV parser.

@@ -1,5 +1,6 @@
 locator: internal/cli/doc_validate.go
 meta:
+  architecture_notes: Validation findings use the CLI's distinct findings status. Command and I/O failures use the regular error path.
   function_list:
     - docValidateCommand
     - reportValidation
@@ -14,3 +15,7 @@ meta:
     - strings
     - unicode
   language: go
+  purpose: Expose read-only document schema validation and its findings.
+  responsibilities:
+    - Select a document or all readable documents and collect board validation results.
+    - Render text or JSON diagnostics and signal when findings exist.

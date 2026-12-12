@@ -1,5 +1,6 @@
 locator: internal/board/access.go
 meta:
+  architecture_notes: Policy reads and authorized operations share one lock. Board reads use a shared lock and writes use an exclusive lock.
   function_list:
     - WithAccess
     - orderedPermissions
@@ -15,3 +16,14 @@ meta:
     - slices
     - strings
   language: go
+  method_list:
+    - accessGrants
+    - accessPolicypermissions
+    - accessPolicyscopes
+    - accessPrincipals
+    - accessWhoami
+    - accesssave
+  purpose: Coordinate board locking and permission checks for board operations.
+  responsibilities:
+    - Resolve the caller and compute permissions for each scope.
+    - Expose identity and access summaries and persist policy changes.

@@ -1,5 +1,6 @@
 locator: internal/schema/local.go
 meta:
+  architecture_notes: The visitor follows schema-bearing positions and explicit pointer targets. Arbitrary annotations and literals remain ordinary JSON values.
   function_list:
     - checkLocal
     - pointerTarget
@@ -9,3 +10,10 @@ meta:
     - strconv
     - strings
   language: go
+  method_list:
+    - localCheckervisit
+    - localCheckervisitChildren
+  purpose: Check that schema references stay within the supplied resource.
+  responsibilities:
+    - Visit schema-valued keywords and track nested resource and reference context.
+    - Resolve local JSON Pointer targets and reject references outside the permitted bundle.

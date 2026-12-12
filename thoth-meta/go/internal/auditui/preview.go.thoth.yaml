@@ -1,0 +1,24 @@
+locator: internal/auditui/preview.go
+meta:
+  architecture_notes: The renderer consumes preview data supplied by the board read path. It keeps current catalog metadata separate from the historical event.
+  function_list:
+    - activityFor
+    - escapeTerminal
+    - renderBody
+    - renderCSVRows
+    - renderLatest
+    - renderPreview
+    - truncateCells
+  import_files_list:
+    - charm.land/lipgloss/v2
+    - fmt
+    - github.com/flarebyte/gh-corkboard/internal/docformat
+    - slices
+    - strings
+    - unicode
+  language: go
+  purpose: Render the selected document and its bounded preview in the terminal.
+  responsibilities:
+    - Show the full retrieval command when it fits, current catalog metadata, and the latest audit event.
+    - Render CSV cells as a table and show when byte or row limits omit content.
+    - Escape terminal controls and fit text to the available display width.

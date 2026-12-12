@@ -1,5 +1,6 @@
 locator: internal/board/documents.go
 meta:
+  architecture_notes: The operation uses one locked policy and catalog view. Public metadata and stored content have separate return types.
   function_list:
     - WithDocuments
     - newDocumentID
@@ -22,3 +23,23 @@ meta:
     - strings
     - unicode/utf8
   language: go
+  method_list:
+    - accessPolicyvalidateAssignee
+    - accessscopeRoot
+    - createOptionsvalidate
+    - documentmetadata
+    - documentsCreate
+    - documentsDelete
+    - documentsGet
+    - documentsLocate
+    - documentsallowed
+    - documentsdocumentIndex
+    - documentsnameTaken
+    - documentsopenDocument
+    - documentsprepareCatalog
+    - documentspublishCatalog
+    - documentsselectDocument
+  purpose: Manage authorized document creation, retrieval, lookup, and deletion.
+  responsibilities:
+    - Validate document identity and scope and resolve storage through anchored directories.
+    - Normalize new content and coordinate document files, catalog entries, and audit rows.

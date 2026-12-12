@@ -1,5 +1,6 @@
 locator: internal/board/document_audit.go
 meta:
+  architecture_notes: The caller holds the exclusive board lock and records the row after saving the document change. Audit rows carry change counts and metadata in place of body text.
   function_list:
     - appendAudit
     - appendAuditRow
@@ -20,3 +21,10 @@ meta:
     - time
     - unicode/utf8
   language: go
+  method_list:
+    - documentsrecordAudit
+    - documentsrecordAuditUpdate
+  purpose: Record document mutations in the worktree audit CSV.
+  responsibilities:
+    - Build audit rows with changed public metadata, status transitions, and bounded character counts.
+    - Create the log on the first write and restore its original length after a partial append when possible.

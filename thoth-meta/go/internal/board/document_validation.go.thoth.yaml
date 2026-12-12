@@ -1,5 +1,6 @@
 locator: internal/board/document_validation.go
 meta:
+  architecture_notes: Validation is a read operation. Format projections connect schema paths to document coordinates where the format records them.
   function_list: []
   import_files_list:
     - errors
@@ -11,3 +12,11 @@ meta:
     - os
     - slices
   language: go
+  method_list:
+    - accessloadSchemaForValidation
+    - documentsValidate
+    - documentsvalidateDocument
+  purpose: Check authorized documents against their registered schemas.
+  responsibilities:
+    - Read and project supported document formats and locate validation findings in source text.
+    - Compile each needed schema once per validation request and report missing bindings.

@@ -1,5 +1,6 @@
 locator: internal/board/document_audit_test.go
 meta:
+  architecture_notes: Temporary Git boards exercise the actual board locks and storage. A test append callback supplies controlled write failures.
   function_list:
     - TestAuditDeleteWithUnavailableCount
     - TestAuditDiffCountBudgetAndShortestPath
@@ -17,3 +18,7 @@ meta:
     - testing
     - time
   language: go
+  purpose: Verify audit append recovery, snapshot locking, and character counting.
+  responsibilities:
+    - Inject partial writes and restoration failures to check diagnostics and persisted document changes.
+    - Exercise reader synchronization, unavailable deletion counts, and the character diff budget.

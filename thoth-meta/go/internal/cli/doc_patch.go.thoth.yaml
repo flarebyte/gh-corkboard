@@ -1,5 +1,6 @@
 locator: internal/cli/doc_patch.go
 meta:
+  architecture_notes: The caller gets the base revision through doc get. The board and format layers own permission checks and patch application.
   function_list:
     - docPatchCommand
   import_files_list:
@@ -10,3 +11,7 @@ meta:
     - github.com/spf13/cobra
     - io
   language: go
+  purpose: Expose revision-guarded document patching through the CLI.
+  responsibilities:
+    - Require a base revision and read bounded patch input from stdin.
+    - Call the board patch operation and report formatting or metadata results.

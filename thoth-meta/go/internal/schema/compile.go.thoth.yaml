@@ -1,8 +1,15 @@
 locator: internal/schema/compile.go
 meta:
+  architecture_notes: The schema compiler uses a loader that refuses external resource loading.
   function_list:
     - Compile
   import_files_list:
     - fmt
     - github.com/santhosh-tekuri/jsonschema/v6
   language: go
+  method_list:
+    - bundledOnlyLoad
+  purpose: Compile a JSON Schema with offline resource resolution.
+  responsibilities:
+    - Check that references resolve inside the supplied schema bundle.
+    - Compile using Draft 2020-12 as the default and reject unavailable resources.

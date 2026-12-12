@@ -1,5 +1,6 @@
 locator: internal/schema/diagnostic.go
 meta:
+  architecture_notes: The validator supplies instance paths. A format-specific caller translates those paths to source coordinates when available.
   function_list:
     - Findings
     - jsonPointer
@@ -14,3 +15,7 @@ meta:
     - slices
     - strings
   language: go
+  purpose: Convert JSON Schema findings into document diagnostics.
+  responsibilities:
+    - Walk structured validation errors and emit diagnostic messages with JSON Pointers.
+    - Use an optional location lookup to attach line and column coordinates.

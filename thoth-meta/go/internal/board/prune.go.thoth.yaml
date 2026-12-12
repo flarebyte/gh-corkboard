@@ -1,5 +1,6 @@
 locator: internal/board/prune.go
 meta:
+  architecture_notes: Plan identity hashes the candidate UUIDs, paths, and digests in a stable order. Apply recomputes the plan under the exclusive lock.
   function_list:
     - ValidatePlanID
     - comparePruneFile
@@ -14,3 +15,17 @@ meta:
     - slices
     - strings
   language: go
+  method_list:
+    - accessApplyPrune
+    - accessPreviewPrune
+    - accessapplyPrune
+    - accesspruneEligibility
+    - accessprunePlan
+    - accessreconcilePruned
+    - accessunlinkCandidate
+    - partialPruneErrorError
+    - partialPruneErrorUnwrap
+  purpose: Plan and apply retention cleanup for archived documents.
+  responsibilities:
+    - Check stored file digests and exclude missing or changed documents.
+    - Verify a reviewed plan before deletion and reconcile the catalog after complete or partial removal.

@@ -1,5 +1,6 @@
 locator: internal/board/search.go
 meta:
+  architecture_notes: Search checks scope access before exposing document metadata. Review locator visibility checks apply independently to the target document.
   function_list:
     - compareDocuments
     - matchFilter
@@ -11,3 +12,14 @@ meta:
     - slices
     - strings
   language: go
+  method_list:
+    - documentsSearch
+    - documentscanReadLocator
+    - documentslocatorExists
+    - documentvisibleMetadata
+    - searchOptionsValidate
+    - searchOptionsmatches
+  purpose: Find readable documents by public catalog metadata.
+  responsibilities:
+    - Validate search filters and return results in stable order.
+    - Hide review locators whose targets are unreadable or unavailable.

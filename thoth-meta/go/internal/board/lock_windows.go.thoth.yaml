@@ -1,5 +1,6 @@
 locator: internal/board/lock_windows.go
 meta:
+  architecture_notes: Windows-specific handle operations preserve the same scope boundaries and exclusive publish contract as the Unix path.
   function_list:
     - lockExclusive
     - lockFile
@@ -11,3 +12,7 @@ meta:
     - golang.org/x/sys/windows
     - os
   language: go
+  purpose: Implement Windows board locking and anchored removal operations.
+  responsibilities:
+    - Acquire shared and exclusive file locks using Windows locking APIs.
+    - Publish a prepared board and remove safe files or empty directories.

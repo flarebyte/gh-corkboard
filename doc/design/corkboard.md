@@ -387,9 +387,9 @@ Render help from the same command definitions used for argument parsing. Help wo
 
 #### Dependency choices and review scope
 
-Start with the five direct modules in the dependency table. Cobra follows the command framework used by `gh-flarebyte`, including explicit stdout and stderr streams. The reviewed revisions use Go 1.26.0 or newer because of `golang.org/x/sys`. Keep `golang.org/x/text` at v0.41.0 or later as an indirect requirement. [x/text advisory](https://pkg.go.dev/vuln/GO-2026-6629)
+Track every direct runtime dependency in the dependency table with its exact version, minimum Go version, license, upstream repository, purpose, and security review. Cobra follows the command framework used by `gh-flarebyte`, including explicit stdout and stderr streams. Corkboard targets Go 1.26.11. Keep directly imported `golang.org/x/text` at v0.41.0 or later for GO-2026-6629. [x/text advisory](https://pkg.go.dev/vuln/GO-2026-6629)
 
-The review on 2026-11-21 checked exact versions and used the 100-star floor from the neighboring project. A temporary Go module exercised Cobra help, the Markdown heading parser, offline JSON Schema loading, and strict unified diff application. The macOS, Linux, and Windows package import lists contained eight third-party modules in total. OSV returned no matching advisories for their selected versions. The broader module metadata included tooling requirements with advisories outside those imports. Scan the final application's imports when they exist. [OSV](https://osv.dev/) · [Go Vulnerability Database](https://pkg.go.dev/vuln/)
+The 2026-12-12 review selected Bubble Tea v2.2.0, Bubbles v2.2.2, and Lip Gloss v2.1.1 after Dependency Pulse checks. Each selected release requires Go 1.26.0. Bubble Tea v2.3.0 was available but too recently released to pass the release-age check; v2.2.0 was the newest reviewed release. The selected set passed Dependency Pulse, and `govulncheck` found no known vulnerabilities in the resolved module graph. Bubble Tea v2.2.0 includes the fix for [GHSA-qc58-pfg9-7pph](https://github.com/charmbracelet/bubbletea/security/advisories/GHSA-qc58-pfg9-7pph). The v2 module paths and migration follow the [official upgrade guide](https://github.com/charmbracelet/bubbletea/blob/main/UPGRADE_GUIDE_V2.md). [Go Vulnerability Database](https://pkg.go.dev/vuln/)
 
 #### Reviewed direct dependencies
 
@@ -397,9 +397,16 @@ The review on 2026-11-21 checked exact versions and used the 100-star floor from
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | board.dependencies | 44809 | Apache-2.0 | 1.15 | github.com/spf13/cobra | Nested commands and flags and contextual help | No matching OSV advisory for this release. Uses the same command framework as gh-flarebyte. | https://github.com/spf13/cobra | v1.10.2 |
 | board.dependencies | 5111 | MIT | 1.22 | github.com/yuin/goldmark | Parse CommonMark and extract headings from its AST | No matching OSV advisory for this release. Includes the fix for GO-2026-5320 in v1.7.17. Use the parser without HTML rendering. | https://github.com/yuin/goldmark | v1.8.7 |
-| board.dependencies | 1298 | Apache-2.0 | 1.21 | github.com/santhosh-tekuri/jsonschema/v6 | Validate Draft 2020-12 document schemas and built-in metadata schemas | No matching OSV advisory for this release. Resolve indirect golang.org/x/text at v0.41.0 or later for GO-2026-6629. Use a loader restricted to bundled schema resources. | https://github.com/santhosh-tekuri/jsonschema | v6.0.3 |
+| board.dependencies | 1298 | Apache-2.0 | 1.21 | github.com/santhosh-tekuri/jsonschema/v6 | Validate Draft 2020-12 document schemas and built-in metadata schemas | No matching OSV advisory for this release. Keep directly imported golang.org/x/text at v0.41.0 or later for GO-2026-6629. Use a loader restricted to bundled schema resources. | https://github.com/santhosh-tekuri/jsonschema | v6.0.3 |
 | board.dependencies | 159 | MIT | 1.21 | github.com/bluekeyes/go-gitdiff | Parse and strictly apply single-document unified text patches | No matching OSV advisory for this release. Apply to a buffer after checking the single-document patch shape. Header labels carry no filesystem authority. | https://github.com/bluekeyes/go-gitdiff | v0.9.0 |
 | board.dependencies | 1364 | BSD-3-Clause | 1.26.0 | golang.org/x/sys | Lock an already opened board file with unix.Flock or windows.LockFileEx | No matching OSV advisory for this release. Includes the fix for GO-2026-5024 in v0.44.0. Lock the descriptor from the root-confined open. | https://github.com/golang/sys | v0.50.0 |
+| board.dependencies | 46121 | MIT | 1.26.0 | charm.land/bubbletea/v2 | Run the interactive terminal dashboard with an Elm-style event loop | Dependency Pulse review passed. govulncheck found no vulnerabilities in the resolved module graph. Includes the fix for GHSA-qc58-pfg9-7pph. | https://github.com/charmbracelet/bubbletea | v2.2.0 |
+| board.dependencies | 9085 | MIT | 1.26.0 | charm.land/bubbles/v2 | Provide the dashboard viewport and reusable terminal components | Dependency Pulse review passed. govulncheck found no vulnerabilities in the resolved module graph. | https://github.com/charmbracelet/bubbles | v2.2.2 |
+| board.dependencies | 12215 | MIT | 1.26.0 | charm.land/lipgloss/v2 | Measure terminal display width and style the dashboard | Dependency Pulse review passed. govulncheck found no vulnerabilities in the resolved module graph. | https://github.com/charmbracelet/lipgloss | v2.1.1 |
+| board.dependencies | 2789 | BSD-3-Clause | 1.12 | github.com/spf13/pflag | Inspect the inherited principal flag in the audit command | Dependency Pulse review passed. Go module scan found no known vulnerabilities. | https://github.com/spf13/pflag | v1.0.9 |
+| board.dependencies | 311 | BSD-3-Clause | 1.24.0 | golang.org/x/term | Require terminal input and output for the audit dashboard | Dependency Pulse review passed. Go module scan found no known vulnerabilities. | https://github.com/golang/term | v0.37.0 |
+| board.dependencies | 815 | BSD-3-Clause | 1.25.0 | golang.org/x/text | Localize JSON Schema diagnostics in English | Dependency Pulse review passed. Go module scan found no known vulnerabilities. Includes the fix for GO-2026-6629. | https://github.com/golang/text | v0.41.0 |
+| board.dependencies | 7016 | Apache-2.0 AND MIT | Not declared | gopkg.in/yaml.v3 | Parse the embedded YAML version manifest | Dependency Pulse review passed. Go module scan found no known vulnerabilities. | https://github.com/go-yaml/yaml | v3.0.1 |
 
 ## Specification sources
 
@@ -425,6 +432,7 @@ The review on 2026-11-21 checked exact versions and used the 100-star floor from
 | Principal topic and grant field validation | board.validation.internal.access | board.validation.internal |
 | Document index field validation | board.validation.internal.index | board.validation.internal |
 | Document change history and reporting | board.audit | board |
+| Interactive worktree audit dashboard | board.audit.ui | board.audit |
 
 ## Storage and validation
 
@@ -476,6 +484,137 @@ gh corkboard audit log --help
 | create | 2026-01-01T12:00:00Z |  | 2 | md | 29b4dd81-af57-4c98-b3f0-ff0bf66da7bb | review-notes |  | human:owner |  | topic:testing | draft |
 | update | 2026-01-01T12:01:00Z | ["status"] | 0 | md | 29b4dd81-af57-4c98-b3f0-ff0bf66da7bb | review-notes | draft | human:owner |  | topic:testing | approved |
 | delete | 2026-01-01T12:02:00Z |  | 2 | md | 29b4dd81-af57-4c98-b3f0-ff0bf66da7bb | review-notes |  | agent:testing |  | topic:testing | approved |
+
+#### Audit dashboard
+
+Planned command: `gh corkboard audit ui` opens a read-only terminal dashboard for the current Git worktree. Use Cobra, Bubble Tea, Lip Gloss, and Bubbles.
+
+Show four horizontal sections separated by horizontal rules: topics, agents, recent documents, and the selected document. Sort topic names and agent names alphabetically. Pack each section into space-separated name and activity-glyph pairs, wrapping across as few terminal lines as needed. Omit the `topic:` and `agent:` prefixes in these two sections. Give each topic and agent one activity scale character immediately after its name. That single indicator represents the write-event count. Measure activity from UI launch. A topic or agent is active when it appears in at least one audit event since UI launch. Each event marks its acting agent active. Topic-scoped document events also mark that topic active. Agent-scoped events mark only their agent active. For activity scales, count each write event and sum changed characters. Treat an unavailable character count as zero. Provide independent active/inactive visibility toggles for the topic and agent sections. Recommended shortcuts are `t` to cycle topic visibility through all, active, and inactive, `a` to cycle agent visibility through all, active, and inactive, Up/Down to select a document, Enter to open its preview, `p` to toggle the preview panel, Esc to clear the selection, `r` to refresh immediately, and `q` to quit. Refresh automatically when the audit file changes, or poll for changes at least every five seconds. The document list shows write-event count and changed-character total as separate indicators.
+
+The recent document section lists the last N active documents, defaulting to 10, ordered by latest event. Each row shows a multi-character activity mark for changed-character volume, then a single-character scale for write-event count, followed by document format, display title, scope, and latest acting agent. Do not show raw activity counts or document UUIDs in the list.
+
+The final section previews the selected document. Render CSV content as a table and bound the preview length. Show the full `gh corkboard --as <principal> doc get <uuid>` command in the preview header, then display all document metadata fields available from the catalog and audit record. Provide a keyboard toggle to hide and show the preview panel. Separate the metadata block from the content preview with a dotted horizontal rule. Use the existing validated audit snapshot and worktree-wide audit access rules. The recent-document list is keyboard selectable. `audit ui` always runs as the configured board administrator and takes no `--as` principal. Use that administrator identity and its normal `doc get` permissions for previews. Omit deleted documents from the recent document list.
+
+#### Audit dashboard layout example
+
+```bash
+#!/usr/bin/env bash
+# Example display for gh corkboard audit ui
+cat <<'DASHBOARD'
+Topics (name · activity)
+─────────────────────────────────────────────────────
+ bugs ▁   implementation ▃   specs ▅   testing ▂
+
+Agents (name · activity)
+─────────────────────────────────────────────────────
+ implementation ▃   testing ▂   thoth_meta ▁
+
+Recent documents
+─────────────────────────────────────────────────────
+Chars  Count  Type  Title                 Scope              Latest agent
+▰▰▰▰   ▃      md    audit-dashboard       topic:implementation agent:implementation
+▰▰     ▂      csv   validation-cases      topic:testing       agent:testing
+▰      ▁      md    release-checklist    topic:release       agent:thoth_meta
+
+Selected document
+─────────────────────────────────────────────────────
+gh corkboard --as agent:implementation doc get 2a0bdcc4-0d64-4ca1-894d-74c66f9d58ec
+id: 2a0bdcc4-0d64-4ca1-894d-74c66f9d58ec
+name: audit-dashboard
+format: md
+schemaId: milestone-spec
+scope: topic:implementation
+status: active
+assignee: agent:implementation
+
+······················································
+
+# Audit dashboard
+Use a bounded preview of the selected document here.
+DASHBOARD
+```
+
+#### Audit dashboard layout data
+
+```yaml
+# Illustrative terminal dashboard rows. Activity glyphs encode scale bands,
+# not raw operation or character counts.
+dashboard:
+  activity_window: since_ui_launch
+  scale:
+    ranges:
+      - {min_inclusive: 0, max_exclusive: 2, display: "▁"}
+      - {min_inclusive: 2, max_exclusive: 3, display: "▂"}
+      - {min_inclusive: 3, max_exclusive: 5, display: "▃"}
+      - {min_inclusive: 5, max_exclusive: 8, display: "▄"}
+      - {min_inclusive: 8, max_exclusive: 13, display: "▅"}
+      - {min_inclusive: 13, max_exclusive: 21, display: "▆"}
+      - {min_inclusive: 21, max_exclusive: null, display: "▇"}
+  bucket_rule: choose_the_range_where_min_inclusive_lte_count_and_count_lt_max_exclusive
+  columns:
+    - topic_or_agent
+    - write_activity
+    - changed_character_activity
+  rows:
+    - topic_or_agent: topic:testing
+      write_activity: "▃"
+      changed_character_activity: "▅"
+    - topic_or_agent: agent:testing
+      write_activity: "▂"
+      changed_character_activity: "▄"
+    - topic_or_agent: topic:implementation
+      write_activity: "▁"
+      changed_character_activity: "▁"
+```
+
+#### Audit activity scale type and examples
+
+```ts
+/** One inclusive lower bound and exclusive upper bound for a scale band. */
+export type ActivityScaleRange = {
+  minInclusive: number;
+  maxExclusive: number | null;
+  color: string;
+  display: string;
+};
+
+/** Scale thresholds are ordered, non-overlapping Fibonacci bands. */
+export type ActivityScale = ActivityScaleRange[];
+
+/**
+ * First implementation uses a hardcoded seven-band Fibonacci scale.
+ * The open final range includes all values from 21 onward.
+ */
+export const fibonacciActivityScale: ActivityScale = [
+  { minInclusive: 0, maxExclusive: 2, color: "muted", display: "▁" },
+  { minInclusive: 2, maxExclusive: 3, color: "blue", display: "▂" },
+  { minInclusive: 3, maxExclusive: 5, color: "cyan", display: "▃" },
+  { minInclusive: 5, maxExclusive: 8, color: "green", display: "▄" },
+  { minInclusive: 8, maxExclusive: 13, color: "yellow", display: "▅" },
+  { minInclusive: 13, maxExclusive: 21, color: "orange", display: "▆" },
+  { minInclusive: 21, maxExclusive: null, color: "red", display: "▇" },
+];
+
+/** Select one glyph or a repeated multi-character mark for a scale band. */
+export const glyphExamples = {
+  blocks: ["▁", "▂", "▃", "▄", "▅", "▆", "▇"],
+  dots: ["●", "●●", "●●●", "●●●●", "●●●●●", "●●●●●●", "●●●●●●●"],
+  bars: ["▰", "▰▰", "▰▰▰", "▰▰▰▰", "▰▰▰▰▰", "▰▰▰▰▰▰", "▰▰▰▰▰▰▰"],
+} as const;
+```
+
+#### Audit dashboard keyboard shortcuts
+
+| action | applies_to | key |
+| --- | --- | --- |
+| Cycle topic visibility through all active and inactive | Topics section | `t` |
+| Cycle agent visibility through all active and inactive | Agents section | `a` |
+| Select previous or next document | Recent documents section | Up and Down |
+| Select document and show its preview | Recent documents section | Enter |
+| Hide or show the selected document preview | Selected document section | `p` |
+| Clear the selected document | Dashboard | Esc |
+| Refresh the audit snapshot immediately | Dashboard | `r` |
+| Quit the dashboard | Dashboard | `q` |
 
 ### Document formatting
 

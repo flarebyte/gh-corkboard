@@ -1,0 +1,15 @@
+locator: internal/docformat/csv_preview_test.go
+meta:
+  architecture_notes: Fixtures model bounded prefixes directly so parser behavior can be verified independently of board reads.
+  function_list:
+    - TestParseCSVPreviewBoundsRowsAndAcceptsExactEOF
+    - TestParseCSVPreviewKeepsCompleteRowsAtCutoff
+    - TestParseCSVPreviewOversizedHeaderAndMalformedCompleteRow
+  import_files_list:
+    - strings
+    - testing
+  language: go
+  purpose: Verify CSV preview parsing at record and byte boundaries.
+  responsibilities:
+    - Check quoted multiline fields, incomplete trailing records, and exact record limits.
+    - Reject malformed complete records and detect an oversized header.

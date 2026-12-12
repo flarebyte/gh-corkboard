@@ -1,8 +1,13 @@
 locator: internal/cli/snapshot.go
 meta:
+  architecture_notes: The board package checks administrator permission and controls which files belong in the archive.
   function_list:
     - snapshotCommand
   import_files_list:
     - github.com/flarebyte/gh-corkboard/internal/board
     - github.com/spf13/cobra
   language: go
+  purpose: Expose board ZIP snapshots through the CLI.
+  responsibilities:
+    - Accept the optional reviewed retention plan ID.
+    - Stream archive bytes directly to standard output under shared board access.

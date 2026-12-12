@@ -1,5 +1,6 @@
 locator: internal/docformat/csv.go
 meta:
+  architecture_notes: The parser can record field offsets for schema diagnostics. The same CSV grammar validates retained preview records.
   function_list:
     - ParseCSV
     - checkColumns
@@ -18,3 +19,10 @@ meta:
     - strings
     - unicode/utf8
   language: go
+  method_list:
+    - csvErrorError
+    - csvErrorUnwrap
+  purpose: Parse and normalize Corkboard CSV documents.
+  responsibilities:
+    - Validate header names and record widths while preserving quoted cell values and line endings.
+    - Format CSV deterministically and optionally preserve input row order.

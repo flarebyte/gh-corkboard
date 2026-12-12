@@ -1,5 +1,6 @@
 locator: internal/cli/schema.go
 meta:
+  architecture_notes: Schema compilation, registry access, and checks for referenced schemas belong to the board layer.
   function_list:
     - schemaCommand
     - schemaKey
@@ -11,3 +12,7 @@ meta:
     - github.com/spf13/cobra
     - io
   language: go
+  purpose: Expose the board schema registry through the CLI.
+  responsibilities:
+    - Parse format and schema IDs and run list, get, or mutation operations.
+    - Bound schema input and emit stored bytes or operation summaries.

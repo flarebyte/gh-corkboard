@@ -2,6 +2,7 @@ package board
 
 import (
 	"bytes"
+	"cmp"
 	"encoding/csv"
 	"encoding/json"
 	"errors"
@@ -22,6 +23,12 @@ type AuditEntry struct {
 	Timestamp    time.Time
 	FractionTail string // Significant fractional digits beyond time.Time precision.
 	Cells        []string
+}
+
+// CompareAuditTimestamps orders entries newest first, including fractional
+// digits beyond Go's nanosecond timestamp precision.
+func CompareAuditTimestamps(a, b AuditEntry) int {
+	return cmp.Or(b.Timestamp.Compare(a.Timestamp), cmp.Compare(b.FractionTail, a.FractionTail))
 }
 
 type AuditLog struct {

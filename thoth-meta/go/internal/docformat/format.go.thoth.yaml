@@ -1,5 +1,6 @@
 locator: internal/docformat/format.go
 meta:
+  architecture_notes: Format normalization is independent of board storage, revisions, permissions, and schema binding.
   function_list:
     - Format
     - Valid
@@ -13,3 +14,10 @@ meta:
     - github.com/flarebyte/gh-corkboard/internal/strictjson
     - unicode/utf8
   language: go
+  method_list:
+    - inputErrorError
+    - inputErrorUnwrap
+  purpose: Normalize supported document formats before storage.
+  responsibilities:
+    - Validate UTF-8 and dispatch Markdown, CSV, or JSON normalization.
+    - Preserve JSON number spellings and wrap malformed content as a format input error.
