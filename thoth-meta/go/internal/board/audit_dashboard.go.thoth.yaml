@@ -1,0 +1,11 @@
+locator: internal/board/audit_dashboard.go
+meta:
+  function_list:
+    - ReadAuditDashboardSnapshot
+  import_files_list:
+    - errors
+    - fmt
+    - io
+    - os
+    - slices
+  language: go
