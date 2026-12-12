@@ -36,6 +36,9 @@ type model struct {
 	snapshot   board.AuditDashboardSnapshot
 	topics     map[string]Activity
 	agents     map[string]Activity
+	documents  []documentActivity
+	focusID    string
+	selectedID string
 	topicView  Filter
 	agentView  Filter
 	viewport   viewport.Model
@@ -55,6 +58,7 @@ type tickMsg time.Time
 func New(snapshot board.AuditDashboardSnapshot, read SnapshotReader) tea.Model {
 	m := model{read: read, baseRows: len(snapshot.Audit.Entries), snapshot: snapshot, viewport: viewport.New(viewport.WithWidth(80), viewport.WithHeight(20))}
 	m.recount()
+	m.reconcileDocuments()
 	return m
 }
 
@@ -88,11 +92,12 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		} else {
 			m.snapshot = msg.snapshot
 			m.recount()
+			m.reconcileDocuments()
 			m.status = "Updated " + time.Now().Format("15:04:05")
 		}
 		m.viewport.SetContent(m.content())
 	case tea.KeyPressMsg:
-		switch msg.String() {
+		switch msg.Keystroke() {
 		case "q", "ctrl+c":
 			m.quitting = true
 			return m, tea.Quit
@@ -105,7 +110,13 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.topicView = (m.topicView + 1) % 3
 		case "a":
 			m.agentView = (m.agentView + 1) % 3
-		case "up", "down", "pgup", "pgdown", "home", "end":
+		case "up", "down":
+			m.moveDocumentFocus(msg.String() == "down")
+		case "enter":
+			m.selectedID = m.focusID
+		case "esc":
+			m.selectedID = ""
+		case "pgup", "pgdown", "home", "end":
 			var cmd tea.Cmd
 			m.viewport, cmd = m.viewport.Update(msg)
 			return m, cmd
@@ -121,7 +132,7 @@ func (m model) View() tea.View {
 		view.AltScreen = true
 		return view
 	}
-	footer := "t topics  a agents  r refresh  q quit"
+	footer := "t topics  a agents  ↑/↓ select  enter open  esc clear preview  r refresh  q quit"
 	view := tea.NewView(m.viewport.View() + "\n" + lipgloss.NewStyle().Foreground(lipgloss.Color("8")).Render(footer+"  "+m.status))
 	view.AltScreen = true
 	return view
@@ -155,6 +166,54 @@ func (m *model) recount() {
 			addAgent(m.agents, cells[7], cells[11])
 		}
 	}
+	m.documents = recentDocuments(m.snapshot, m.baseRows)
+}
+
+func (m *model) reconcileDocuments() {
+	visible := false
+	for _, row := range m.documents {
+		if row.ID == m.focusID {
+			visible = true
+			break
+		}
+	}
+	if !visible {
+		m.focusID = ""
+		if len(m.documents) > 0 {
+			m.focusID = m.documents[0].ID
+		}
+	}
+	if m.selectedID != "" {
+		visible = false
+		for _, row := range m.documents {
+			if row.ID == m.selectedID {
+				visible = true
+				break
+			}
+		}
+		if !visible {
+			m.selectedID = ""
+		}
+	}
+}
+
+func (m *model) moveDocumentFocus(down bool) {
+	if len(m.documents) == 0 {
+		return
+	}
+	index := 0
+	for i, row := range m.documents {
+		if row.ID == m.focusID {
+			index = i
+			break
+		}
+	}
+	if down {
+		index = min(index+1, len(m.documents)-1)
+	} else {
+		index = max(index-1, 0)
+	}
+	m.focusID = m.documents[index].ID
 }
 
 func addAgent(agents map[string]Activity, name, chars string) {
@@ -212,8 +271,12 @@ func (m model) content() string {
 	if width < 1 {
 		width = 80
 	}
-	return fmt.Sprintf("Topics\n%s\n%s\nAgents\n%s\n%s\nRecent documents\n%s\nSelected document\n%s\n%s",
-		strings.Repeat("─", width), pairs(m.topics, m.topicView, width), strings.Repeat("─", width), pairs(m.agents, m.agentView, width), strings.Repeat("─", width), strings.Repeat("─", width), "Document previews are available in the next milestone.")
+	selected := "Select a document to view details in the next milestone."
+	if m.selectedID != "" {
+		selected = "Selected document preview is available in the next milestone."
+	}
+	return fmt.Sprintf("Topics\n%s\n%s\nAgents\n%s\n%s\nRecent documents\n%s\n%s\nSelected document\n%s\n%s",
+		strings.Repeat("─", width), pairs(m.topics, m.topicView, width), strings.Repeat("─", width), pairs(m.agents, m.agentView, width), strings.Repeat("─", width), renderDocuments(m.documents, m.focusID, width), strings.Repeat("─", width), selected)
 }
 
 func Run(input io.Reader, output io.Writer, initial board.AuditDashboardSnapshot, read SnapshotReader) error {

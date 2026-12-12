@@ -13,7 +13,13 @@ type AuditDashboardSnapshot struct {
 	Administrator string
 	Topics        []string
 	Agents        []string
+	Documents     map[string]AuditDashboardDocument
 	Audit         AuditLog
+}
+
+// AuditDashboardDocument contains public catalog fields for a live document.
+type AuditDashboardDocument struct {
+	ID, Name, Format, Scope, SchemaID, Status string
 }
 
 // ReadAuditDashboardSnapshot resolves the configured administrator and reads
@@ -45,6 +51,14 @@ func ReadAuditDashboardSnapshot(dir string) (AuditDashboardSnapshot, error) {
 		slices.Sort(result.Topics)
 		result.Agents = agents
 		slices.Sort(result.Agents)
+		cat, err := loadCatalog(index, policy)
+		if err != nil {
+			return err
+		}
+		result.Documents = make(map[string]AuditDashboardDocument, len(cat.Documents))
+		for _, doc := range cat.Documents {
+			result.Documents[doc.ID] = AuditDashboardDocument{ID: doc.ID, Name: doc.Name, Format: doc.Format, Scope: doc.Scope, SchemaID: doc.SchemaID, Status: doc.Status}
+		}
 		file, err := openRegular(root, auditPath, os.O_RDONLY)
 		if errors.Is(err, os.ErrNotExist) {
 			data = []byte("changed_at,principal,action,id,name,format,schemaId,scope,status,previous_status,changed_fields,characters_changed\n")

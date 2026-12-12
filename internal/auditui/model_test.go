@@ -1,8 +1,13 @@
 package auditui
 
 import (
+	"fmt"
+	"slices"
+	"strings"
 	"testing"
+	"time"
 
+	tea "charm.land/bubbletea/v2"
 	"github.com/flarebyte/gh-corkboard/internal/board"
 )
 
@@ -14,6 +19,98 @@ func TestActivityBandBoundaries(t *testing.T) {
 			t.Errorf("band(%d) = %d, want %d", test.count, got, test.want+1)
 		}
 	}
+}
+
+func TestRecentDocumentsAggregateSortAndBackfill(t *testing.T) {
+	snapshot := board.AuditDashboardSnapshot{Documents: map[string]board.AuditDashboardDocument{}}
+	for i := 0; i < 12; i++ {
+		id := fmt.Sprintf("doc-%02d", i)
+		snapshot.Documents[id] = board.AuditDashboardDocument{ID: id, Name: fmt.Sprintf("title-%02d", i), Format: "md", Scope: "topic:testing"}
+		event := auditCells("agent:testing", "topic:testing", "3")
+		event[0] = time.Date(2026, 12, 12, 0, i, 0, 0, time.UTC).Format(time.RFC3339)
+		event[3], event[4] = id, "title"
+		snapshot.Audit.Entries = append(snapshot.Audit.Entries, board.AuditEntry{Timestamp: mustTime(t, event[0]), Cells: event})
+	}
+	update := auditCells("human:owner", "topic:testing", "4")
+	update[0], update[3] = "2026-12-12T00:12:00Z", "doc-00"
+	snapshot.Audit.Entries = append(snapshot.Audit.Entries, board.AuditEntry{Timestamp: mustTime(t, update[0]), Cells: update})
+	deleted := auditCells("agent:testing", "topic:testing", "0")
+	deleted[0], deleted[2], deleted[3] = "2026-12-12T00:13:00Z", "delete", "doc-01"
+	snapshot.Audit.Entries = append(snapshot.Audit.Entries, board.AuditEntry{Timestamp: mustTime(t, deleted[0]), Cells: deleted})
+	rows := recentDocuments(snapshot, 0)
+	if len(rows) != 10 || rows[0].ID != "doc-00" || rows[0].Writes != 2 || rows[0].Chars != 7 || rows[0].Principal != "human:owner" {
+		t.Fatalf("recent rows = %+v", rows)
+	}
+	for _, row := range rows {
+		if row.ID == "doc-01" {
+			t.Fatal("deleted document included")
+		}
+	}
+	if got := renderDocuments(rows, "doc-00", 200); !strings.Contains(got, "> ▰▰▰▰ ▂ md title-00 topic:testing human:owner") || strings.Contains(got, "doc-00") {
+		t.Fatalf("render did not use title, activity marks and principal: %s", got)
+	}
+}
+
+func TestDocumentFocusSelectionAndRefreshReconciliation(t *testing.T) {
+	docs := map[string]board.AuditDashboardDocument{"one": {ID: "one", Name: "one", Format: "md", Scope: "topic:testing"}, "two": {ID: "two", Name: "two", Format: "csv", Scope: "agent:testing"}}
+	first := auditCells("agent:testing", "topic:testing", "")
+	first[3], first[0] = "one", "2026-12-12T00:00:00Z"
+	second := auditCells("human:owner", "agent:testing", "5")
+	second[3], second[0] = "two", "2026-12-12T00:01:00Z"
+	initial := board.AuditDashboardSnapshot{Documents: docs, Audit: board.AuditLog{CSV: []byte("launch")}}
+	m := New(initial, nil).(model)
+	snapshot := initial
+	snapshot.Audit.CSV = []byte("launch + rows")
+	snapshot.Audit.Entries = []board.AuditEntry{{Timestamp: mustTime(t, first[0]), Cells: first}, {Timestamp: mustTime(t, second[0]), Cells: second}}
+	updatedModel, _ := m.Update(snapshotMsg{snapshot: snapshot})
+	m = updatedModel.(model)
+	if m.focusID != "two" {
+		t.Fatalf("initial focus = %q", m.focusID)
+	}
+	updatedModel, _ = m.Update(tea.KeyPressMsg{Code: tea.KeyDown})
+	m = updatedModel.(model)
+	if m.focusID != "one" {
+		t.Fatalf("up focus = %q", m.focusID)
+	}
+	updatedModel, _ = m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	m = updatedModel.(model)
+	if m.selectedID != "one" {
+		t.Fatalf("selected = %q", m.selectedID)
+	}
+	newEvent := first
+	newEvent[0] = "2026-12-12T00:02:00Z"
+	reordered := snapshot
+	reordered.Audit.CSV = []byte("launch + more rows")
+	reordered.Audit.Entries = append(slices.Clone(snapshot.Audit.Entries), board.AuditEntry{Timestamp: mustTime(t, newEvent[0]), Cells: newEvent})
+	updatedModel, _ = m.Update(snapshotMsg{snapshot: reordered})
+	m = updatedModel.(model)
+	if m.selectedID != "one" || m.focusID != "one" {
+		t.Fatalf("refresh lost UUID selection/focus after reorder: selected=%q focus=%q", m.selectedID, m.focusID)
+	}
+	updatedModel, _ = m.Update(tea.KeyPressMsg{Code: tea.KeyEsc})
+	m = updatedModel.(model)
+	if m.selectedID != "" {
+		t.Fatalf("selection not cleared: %q", m.selectedID)
+	}
+	updatedModel, _ = m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	m = updatedModel.(model)
+	filtered := reordered
+	filtered.Audit.CSV = append(slices.Clone(m.snapshot.Audit.CSV), []byte(" + removal")...)
+	filtered.Documents = map[string]board.AuditDashboardDocument{"two": docs["two"]}
+	updatedModel, _ = m.Update(snapshotMsg{snapshot: filtered})
+	m = updatedModel.(model)
+	if m.focusID != "two" {
+		t.Fatalf("focus after row removal = %q", m.focusID)
+	}
+}
+
+func mustTime(t *testing.T, value string) time.Time {
+	t.Helper()
+	result, err := time.Parse(time.RFC3339Nano, value)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return result
 }
 
 func TestFiltersAreIndependentAndAlphabetical(t *testing.T) {

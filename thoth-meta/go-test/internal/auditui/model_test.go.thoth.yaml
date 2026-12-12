@@ -2,13 +2,21 @@ locator: internal/auditui/model_test.go
 meta:
   function_list:
     - TestActivityBandBoundaries
+    - TestDocumentFocusSelectionAndRefreshReconciliation
     - TestFiltersAreIndependentAndAlphabetical
     - TestNewStartsWithInactiveEntitiesAndCountsOnlyNewAuditRows
+    - TestRecentDocumentsAggregateSortAndBackfill
     - TestRefreshCannotTruncateActivityAcceptedDuringSession
     - TestRefreshRejectsAuditLogReplacement
     - TestRemovedTopicDoesNotHideRegisteredActingAgent
     - auditCells
+    - mustTime
   import_files_list:
+    - charm.land/bubbletea/v2
+    - fmt
     - github.com/flarebyte/gh-corkboard/internal/board
+    - slices
+    - strings
     - testing
+    - time
   language: go

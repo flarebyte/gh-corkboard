@@ -235,6 +235,13 @@ class CorkboardE2E(unittest.TestCase):
                 output[refresh_start:],
                 "topic count did not refresh after two writes",
             )
+            self.assertIn(
+                b"ui-first",
+                output[refresh_start:],
+                "recent document list did not show the catalog title",
+            )
+            os.write(master, b"\r")
+            collect(0.5)
             os.write(master, b"q")
             process.wait(timeout=5)
             self.assertEqual(process.returncode, 0)

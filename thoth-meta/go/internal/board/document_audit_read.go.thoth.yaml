@@ -1,12 +1,14 @@
 locator: internal/board/document_audit_read.go
 meta:
   function_list:
+    - CompareAuditTimestamps
     - ReadAuditLog
     - parseAuditEntry
     - parseAuditLog
     - startsWithBlankCSVLine
   import_files_list:
     - bytes
+    - cmp
     - encoding/csv
     - encoding/json
     - errors
