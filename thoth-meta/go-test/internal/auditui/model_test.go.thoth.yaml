@@ -5,10 +5,13 @@ meta:
     - TestDocumentFocusSelectionAndRefreshReconciliation
     - TestFiltersAreIndependentAndAlphabetical
     - TestNewStartsWithInactiveEntitiesAndCountsOnlyNewAuditRows
+    - TestPreviewIgnoresSupersededResponse
+    - TestPreviewLoadsAsynchronouslyTogglesAndEscapesContent
     - TestRecentDocumentsAggregateSortAndBackfill
     - TestRefreshCannotTruncateActivityAcceptedDuringSession
     - TestRefreshRejectsAuditLogReplacement
     - TestRemovedTopicDoesNotHideRegisteredActingAgent
+    - TestRenderCSVPreviewShowsHeaderCompleteRowsAndTruncation
     - auditCells
     - mustTime
   import_files_list:

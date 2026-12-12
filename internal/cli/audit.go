@@ -65,6 +65,14 @@ func auditCommand(jsonOutput *bool, asFlag *pflag.Flag) *cobra.Command {
 			}
 			return auditui.Run(os.Stdin, os.Stdout, initial, func() (board.AuditDashboardSnapshot, error) {
 				return board.ReadAuditDashboardSnapshot("")
+			}, func(id string) (board.DocumentPreview, error) {
+				var preview board.DocumentPreview
+				err := board.WithDocuments("", initial.Administrator, false, func(d *board.Documents) error {
+					var err error
+					preview, err = d.Preview(id, board.DocumentPreviewLimit)
+					return err
+				})
+				return preview, err
 			})
 		},
 	})

@@ -1,0 +1,18 @@
+locator: internal/auditui/preview.go
+meta:
+  function_list:
+    - activityFor
+    - escapeTerminal
+    - renderBody
+    - renderCSVRows
+    - renderLatest
+    - renderPreview
+    - truncateCells
+  import_files_list:
+    - charm.land/lipgloss/v2
+    - fmt
+    - github.com/flarebyte/gh-corkboard/internal/docformat
+    - slices
+    - strings
+    - unicode
+  language: go

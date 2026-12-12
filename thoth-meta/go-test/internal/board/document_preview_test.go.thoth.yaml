@@ -1,0 +1,12 @@
+locator: internal/board/document_preview_test.go
+meta:
+  function_list:
+    - TestDocumentPreviewUsesReadPermissionAndBoundedUTF8
+    - isValidUTF8
+  import_files_list:
+    - errors
+    - github.com/flarebyte/gh-corkboard/internal/testrepo
+    - strings
+    - testing
+    - unicode/utf8
+  language: go

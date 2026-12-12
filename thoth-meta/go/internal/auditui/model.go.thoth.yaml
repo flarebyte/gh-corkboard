@@ -2,6 +2,7 @@ locator: internal/auditui/model.go
 meta:
   function_list:
     - New
+    - NewWithPreview
     - Run
     - addAgent
     - band

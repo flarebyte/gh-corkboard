@@ -1,0 +1,9 @@
+locator: internal/board/document_preview.go
+meta:
+  function_list: []
+  import_files_list:
+    - errors
+    - io
+    - os
+    - unicode/utf8
+  language: go

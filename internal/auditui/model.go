@@ -14,6 +14,7 @@ import (
 )
 
 type SnapshotReader func() (board.AuditDashboardSnapshot, error)
+type PreviewReader func(string) (board.DocumentPreview, error)
 
 type Filter int
 
@@ -30,23 +31,30 @@ type Activity struct {
 }
 
 type model struct {
-	read       SnapshotReader
-	baseRows   int
-	refreshing bool
-	snapshot   board.AuditDashboardSnapshot
-	topics     map[string]Activity
-	agents     map[string]Activity
-	documents  []documentActivity
-	focusID    string
-	selectedID string
-	topicView  Filter
-	agentView  Filter
-	viewport   viewport.Model
-	width      int
-	height     int
-	status     string
-	ready      bool
-	quitting   bool
+	read              SnapshotReader
+	baseRows          int
+	refreshing        bool
+	snapshot          board.AuditDashboardSnapshot
+	topics            map[string]Activity
+	agents            map[string]Activity
+	documents         []documentActivity
+	focusID           string
+	selectedID        string
+	previewReader     PreviewReader
+	preview           board.DocumentPreview
+	previewError      bool
+	previewLoading    bool
+	previewVisible    bool
+	previewID         string
+	previewGeneration uint64
+	topicView         Filter
+	agentView         Filter
+	viewport          viewport.Model
+	width             int
+	height            int
+	status            string
+	ready             bool
+	quitting          bool
 }
 
 type snapshotMsg struct {
@@ -56,10 +64,35 @@ type snapshotMsg struct {
 type tickMsg time.Time
 
 func New(snapshot board.AuditDashboardSnapshot, read SnapshotReader) tea.Model {
-	m := model{read: read, baseRows: len(snapshot.Audit.Entries), snapshot: snapshot, viewport: viewport.New(viewport.WithWidth(80), viewport.WithHeight(20))}
+	return NewWithPreview(snapshot, read, nil)
+}
+
+func NewWithPreview(snapshot board.AuditDashboardSnapshot, read SnapshotReader, preview PreviewReader) tea.Model {
+	m := model{read: read, previewReader: preview, previewVisible: true, baseRows: len(snapshot.Audit.Entries), snapshot: snapshot, viewport: viewport.New(viewport.WithWidth(80), viewport.WithHeight(20))}
 	m.recount()
 	m.reconcileDocuments()
 	return m
+}
+
+type previewMsg struct {
+	id         string
+	generation uint64
+	preview    board.DocumentPreview
+	err        error
+}
+
+func (m *model) loadPreview() tea.Cmd {
+	if m.selectedID == "" || m.previewReader == nil {
+		return nil
+	}
+	m.previewGeneration++
+	id, generation, reader := m.selectedID, m.previewGeneration, m.previewReader
+	m.previewID, m.previewLoading, m.previewError = id, true, false
+	m.preview = board.DocumentPreview{}
+	return func() tea.Msg {
+		preview, err := reader(id)
+		return previewMsg{id: id, generation: generation, preview: preview, err: err}
+	}
 }
 
 func (m model) Init() tea.Cmd {
@@ -94,8 +127,23 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.recount()
 			m.reconcileDocuments()
 			m.status = "Updated " + time.Now().Format("15:04:05")
+			cmd := m.loadPreview()
+			m.viewport.SetContent(m.content())
+			if m.selectedID != "" {
+				m.scrollToSelectedPreview()
+			}
+			return m, cmd
 		}
 		m.viewport.SetContent(m.content())
+	case previewMsg:
+		if msg.id == m.selectedID && msg.id == m.previewID && msg.generation == m.previewGeneration {
+			m.previewLoading = false
+			m.previewError = msg.err != nil
+			if msg.err == nil {
+				m.preview = msg.preview
+			}
+			m.viewport.SetContent(m.content())
+		}
 	case tea.KeyPressMsg:
 		switch msg.Keystroke() {
 		case "q", "ctrl+c":
@@ -113,9 +161,27 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case "up", "down":
 			m.moveDocumentFocus(msg.String() == "down")
 		case "enter":
-			m.selectedID = m.focusID
+			if m.focusID != "" {
+				m.selectedID = m.focusID
+			}
+			cmd := m.loadPreview()
+			m.viewport.SetContent(m.content())
+			m.scrollToSelectedPreview()
+			return m, cmd
 		case "esc":
 			m.selectedID = ""
+			m.previewGeneration++
+			m.previewLoading = false
+			m.preview = board.DocumentPreview{}
+			m.previewID = ""
+		case "p":
+			m.previewVisible = !m.previewVisible
+			if m.previewVisible && m.selectedID != "" && m.previewID != m.selectedID {
+				cmd := m.loadPreview()
+				m.viewport.SetContent(m.content())
+				m.scrollToSelectedPreview()
+				return m, cmd
+			}
 		case "pgup", "pgdown", "home", "end":
 			var cmd tea.Cmd
 			m.viewport, cmd = m.viewport.Update(msg)
@@ -132,7 +198,7 @@ func (m model) View() tea.View {
 		view.AltScreen = true
 		return view
 	}
-	footer := "t topics  a agents  ↑/↓ select  enter open  esc clear preview  r refresh  q quit"
+	footer := "t topics  a agents  ↑/↓ move  enter select  p toggle preview  esc clear  r refresh  q quit"
 	view := tea.NewView(m.viewport.View() + "\n" + lipgloss.NewStyle().Foreground(lipgloss.Color("8")).Render(footer+"  "+m.status))
 	view.AltScreen = true
 	return view
@@ -193,6 +259,10 @@ func (m *model) reconcileDocuments() {
 		}
 		if !visible {
 			m.selectedID = ""
+			m.previewGeneration++
+			m.previewLoading = false
+			m.preview = board.DocumentPreview{}
+			m.previewID = ""
 		}
 	}
 }
@@ -214,6 +284,15 @@ func (m *model) moveDocumentFocus(down bool) {
 		index = max(index-1, 0)
 	}
 	m.focusID = m.documents[index].ID
+}
+
+func (m *model) scrollToSelectedPreview() {
+	for index, line := range strings.Split(m.content(), "\n") {
+		if line == "Selected document" {
+			m.viewport.SetYOffset(index)
+			return
+		}
+	}
 }
 
 func addAgent(agents map[string]Activity, name, chars string) {
@@ -271,16 +350,13 @@ func (m model) content() string {
 	if width < 1 {
 		width = 80
 	}
-	selected := "Select a document to view details in the next milestone."
-	if m.selectedID != "" {
-		selected = "Selected document preview is available in the next milestone."
-	}
-	return fmt.Sprintf("Topics\n%s\n%s\nAgents\n%s\n%s\nRecent documents\n%s\n%s\nSelected document\n%s\n%s",
-		strings.Repeat("─", width), pairs(m.topics, m.topicView, width), strings.Repeat("─", width), pairs(m.agents, m.agentView, width), strings.Repeat("─", width), renderDocuments(m.documents, m.focusID, width), strings.Repeat("─", width), selected)
+	selected := renderPreview(m, width)
+	return fmt.Sprintf("Topics\n%s\n%s\nAgents\n%s\n%s\nRecent documents\n%s\n%s\n%s\nSelected document\n%s\n%s",
+		strings.Repeat("─", width), pairs(m.topics, m.topicView, width), strings.Repeat("─", width), pairs(m.agents, m.agentView, width), strings.Repeat("─", width), renderDocuments(m.documents, m.focusID, width), strings.Repeat("─", width), strings.Repeat("·", width), selected)
 }
 
-func Run(input io.Reader, output io.Writer, initial board.AuditDashboardSnapshot, read SnapshotReader) error {
-	program := tea.NewProgram(New(initial, read), tea.WithInput(input), tea.WithOutput(output))
+func Run(input io.Reader, output io.Writer, initial board.AuditDashboardSnapshot, read SnapshotReader, preview PreviewReader) error {
+	program := tea.NewProgram(NewWithPreview(initial, read, preview), tea.WithInput(input), tea.WithOutput(output))
 	_, err := program.Run()
 	return err
 }

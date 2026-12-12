@@ -241,7 +241,58 @@ class CorkboardE2E(unittest.TestCase):
                 "recent document list did not show the catalog title",
             )
             os.write(master, b"\r")
-            collect(0.5)
+            preview_deadline = time.monotonic() + 5
+            expected_command = f"doc get {first}".encode()
+            while (
+                time.monotonic() < preview_deadline and expected_command not in output
+            ):
+                collect(0.25)
+            self.assertIn(
+                expected_command,
+                output,
+                "Markdown preview did not show its retrieval command",
+            )
+            self.assertIn(
+                b"one", output, "Markdown preview did not show document content"
+            )
+            os.write(master, b"p")
+            collect(0.25)
+            self.assertIn(b"Preview hidden", output, "p did not hide the preview")
+            os.write(master, b"p")
+            csv_doc = json.loads(
+                self.command(
+                    "doc",
+                    "create",
+                    "--in",
+                    TOPIC,
+                    "--name",
+                    "ui-csv",
+                    "--format",
+                    "csv",
+                    "--json",
+                    principal=OWNER,
+                    body="name,value\nalpha,1\n",
+                ).stdout
+            )["id"]
+            csv_deadline = time.monotonic() + 8
+            while time.monotonic() < csv_deadline and b"ui-csv" not in output:
+                collect(0.25)
+            self.assertIn(
+                b"ui-csv", output, "CSV document did not appear after refresh"
+            )
+            os.write(master, b"\x1b[A\r")
+            csv_preview_deadline = time.monotonic() + 5
+            while time.monotonic() < csv_preview_deadline and b"alpha" not in output:
+                collect(0.25)
+            self.assertIn(
+                csv_doc.encode(),
+                output,
+                "CSV preview did not show selected document metadata",
+            )
+            self.assertIn(b"name", output, "CSV preview did not render its header")
+            self.assertIn(b"alpha", output, "CSV preview did not render a data row")
+            os.write(master, b"\x1b")
+            collect(0.25)
             os.write(master, b"q")
             process.wait(timeout=5)
             self.assertEqual(process.returncode, 0)

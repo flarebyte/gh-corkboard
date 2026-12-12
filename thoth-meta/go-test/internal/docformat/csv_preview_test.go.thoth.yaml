@@ -1,0 +1,10 @@
+locator: internal/docformat/csv_preview_test.go
+meta:
+  function_list:
+    - TestParseCSVPreviewBoundsRowsAndAcceptsExactEOF
+    - TestParseCSVPreviewKeepsCompleteRowsAtCutoff
+    - TestParseCSVPreviewOversizedHeaderAndMalformedCompleteRow
+  import_files_list:
+    - strings
+    - testing
+  language: go
