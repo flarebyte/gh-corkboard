@@ -108,9 +108,9 @@ _proseNotes: [
 		name:  "board.dependencies"
 		title: "Dependency choices and review scope"
 		markdown: #"""
-			Start with the five direct modules in the dependency table. Cobra follows the command framework used by `gh-flarebyte`, including explicit stdout and stderr streams. The reviewed revisions use Go 1.26.0 or newer because of `golang.org/x/sys`. Keep `golang.org/x/text` at v0.41.0 or later as an indirect requirement. [x/text advisory](https://pkg.go.dev/vuln/GO-2026-6629)
+			Track every direct runtime dependency in the dependency table with its exact version, minimum Go version, license, upstream repository, purpose, and security review. Cobra follows the command framework used by `gh-flarebyte`, including explicit stdout and stderr streams. Corkboard targets Go 1.26.11. Keep directly imported `golang.org/x/text` at v0.41.0 or later for GO-2026-6629. [x/text advisory](https://pkg.go.dev/vuln/GO-2026-6629)
 
-			The review on 2026-11-21 checked exact versions and used the 100-star floor from the neighboring project. A temporary Go module exercised Cobra help, the Markdown heading parser, offline JSON Schema loading, and strict unified diff application. The macOS, Linux, and Windows package import lists contained eight third-party modules in total. OSV returned no matching advisories for their selected versions. The broader module metadata included tooling requirements with advisories outside those imports. Scan the final application's imports when they exist. [OSV](https://osv.dev/) · [Go Vulnerability Database](https://pkg.go.dev/vuln/)
+			The 2026-12-12 review selected Bubble Tea v2.2.0, Bubbles v2.2.2, and Lip Gloss v2.1.1 after Dependency Pulse checks. Each selected release requires Go 1.26.0. Bubble Tea v2.3.0 was available but too recently released to pass the release-age check; v2.2.0 was the newest reviewed release. The selected set passed Dependency Pulse, and `govulncheck` found no known vulnerabilities in the resolved module graph. Bubble Tea v2.2.0 includes the fix for [GHSA-qc58-pfg9-7pph](https://github.com/charmbracelet/bubbletea/security/advisories/GHSA-qc58-pfg9-7pph). The v2 module paths and migration follow the [official upgrade guide](https://github.com/charmbracelet/bubbletea/blob/main/UPGRADE_GUIDE_V2.md). [Go Vulnerability Database](https://pkg.go.dev/vuln/)
 			"""#
 	},
 	{

@@ -212,21 +212,27 @@ class CorkboardE2E(unittest.TestCase):
 
         try:
             deadline = time.monotonic() + 5
-            while time.monotonic() < deadline and b"Topics" not in output:
+            while time.monotonic() < deadline and b"testing \xe2\x96\x81" not in output:
                 collect(0.25)
             self.assertIn(
-                b"Topics", output, "dashboard did not render its initial frame"
+                b"testing \xe2\x96\x81",
+                output,
+                "dashboard did not render its initial topic row",
             )
+            refresh_start = len(output)
             first = self.create("ui-first", "one")
             self.command(
                 "doc", "update", first, "--description", "second write", principal=OWNER
             )
             deadline = time.monotonic() + 8
-            while time.monotonic() < deadline and b"testing \xe2\x96\x82" not in output:
+            while (
+                time.monotonic() < deadline
+                and b"\xe2\x96\x82" not in output[refresh_start:]
+            ):
                 collect(0.25)
             self.assertIn(
-                b"testing \xe2\x96\x82",
-                output,
+                b"\xe2\x96\x82",
+                output[refresh_start:],
                 "topic count did not refresh after two writes",
             )
             os.write(master, b"q")

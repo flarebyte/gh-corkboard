@@ -7,9 +7,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/charmbracelet/bubbles/viewport"
-	tea "github.com/charmbracelet/bubbletea"
-	"github.com/charmbracelet/lipgloss"
+	"charm.land/bubbles/v2/viewport"
+	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
 	"github.com/flarebyte/gh-corkboard/internal/board"
 )
 
@@ -53,7 +53,7 @@ type snapshotMsg struct {
 type tickMsg time.Time
 
 func New(snapshot board.AuditDashboardSnapshot, read SnapshotReader) tea.Model {
-	m := model{read: read, baseRows: len(snapshot.Audit.Entries), snapshot: snapshot, viewport: viewport.New(80, 20)}
+	m := model{read: read, baseRows: len(snapshot.Audit.Entries), snapshot: snapshot, viewport: viewport.New(viewport.WithWidth(80), viewport.WithHeight(20))}
 	m.recount()
 	return m
 }
@@ -69,7 +69,8 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
 	case tea.WindowSizeMsg:
 		m.width, m.height = msg.Width, msg.Height
-		m.viewport.Width, m.viewport.Height = msg.Width, max(4, msg.Height-5)
+		m.viewport.SetWidth(msg.Width)
+		m.viewport.SetHeight(max(4, msg.Height-5))
 		m.ready = true
 		m.viewport.SetContent(m.content())
 	case tickMsg:
@@ -90,7 +91,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.status = "Updated " + time.Now().Format("15:04:05")
 		}
 		m.viewport.SetContent(m.content())
-	case tea.KeyMsg:
+	case tea.KeyPressMsg:
 		switch msg.String() {
 		case "q", "ctrl+c":
 			m.quitting = true
@@ -114,12 +115,16 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
-func (m model) View() string {
+func (m model) View() tea.View {
 	if !m.ready {
-		return "Loading audit dashboard…"
+		view := tea.NewView("Loading audit dashboard…")
+		view.AltScreen = true
+		return view
 	}
 	footer := "t topics  a agents  r refresh  q quit"
-	return m.viewport.View() + "\n" + lipgloss.NewStyle().Foreground(lipgloss.Color("8")).Render(footer+"  "+m.status)
+	view := tea.NewView(m.viewport.View() + "\n" + lipgloss.NewStyle().Foreground(lipgloss.Color("8")).Render(footer+"  "+m.status))
+	view.AltScreen = true
+	return view
 }
 
 func (m *model) recount() {
@@ -212,7 +217,7 @@ func (m model) content() string {
 }
 
 func Run(input io.Reader, output io.Writer, initial board.AuditDashboardSnapshot, read SnapshotReader) error {
-	program := tea.NewProgram(New(initial, read), tea.WithInput(input), tea.WithOutput(output), tea.WithAltScreen())
+	program := tea.NewProgram(New(initial, read), tea.WithInput(input), tea.WithOutput(output))
 	_, err := program.Run()
 	return err
 }
