@@ -5,6 +5,7 @@ meta:
     - orderedPermissions
     - privateScope
     - withBoard
+    - withLockedBoard
   import_files_list:
     - cmp
     - encoding/json

@@ -124,7 +124,7 @@ func (d *Documents) Update(id string, o UpdateOptions) (UpdateResult, error) {
 		result.FormattingChanged = &formattingChanged
 		replacement = doc.trackReplacement(current, formatted, o.Status != nil)
 	}
-	if err := d.commitUpdate(scope, index, doc, replacement); err != nil {
+	if err := d.commitUpdate(scope, index, doc, current, replacement); err != nil {
 		return UpdateResult{}, err
 	}
 	result.DocumentMetadata = doc.visibleMetadata(d.canReadLocator)
@@ -227,7 +227,8 @@ func currentDocument(scope *os.Root, doc document, readBytes bool) ([]byte, erro
 	return io.ReadAll(file)
 }
 
-func (d *Documents) commitUpdate(scope *os.Root, index int, doc document, replacement *[]byte) error {
+func (d *Documents) commitUpdate(scope *os.Root, index int, doc document, current []byte, replacement *[]byte) error {
+	previous := d.catalog.Documents[index]
 	next := d.catalog
 	next.Documents = slices.Clone(next.Documents)
 	next.Documents[index] = doc
@@ -246,5 +247,5 @@ func (d *Documents) commitUpdate(scope *os.Root, index int, doc document, replac
 		}
 		return err
 	}
-	return nil
+	return d.recordAuditUpdate(previous, doc, current, replacement)
 }

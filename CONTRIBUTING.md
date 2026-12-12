@@ -55,6 +55,6 @@ Metadata generation requires `thoth`, `maat`, Node.js 24 or later, and `npx`. Th
 
 ## GitHub Actions
 
-The [build workflow](.github/workflows/build.yml) runs Go vet, tests, and a configured Linux amd64 build using the standalone Flarebyte builder. Its job reports the `CI passed` check.
+The [CI workflow](.github/workflows/ci.yml) runs Go vet, Go and Python end-to-end tests, and a configured Linux amd64 build using the standalone Flarebyte builder. Its job reports the `CI passed` check.
 
 To publish a release, set a new stable version in [main.project.yaml](main.project.yaml), then run **Manual release** in GitHub Actions on the default branch. The [release workflow](.github/workflows/release.yml) tests the selected commit, builds the configured extension binaries and archives with Flarebyte, and verifies their SHA-256 manifest before uploading. The executable embeds the version from `main.project.yaml`, which the release workflow reads to name the tag. It creates the `v`-prefixed tag at the tested commit and publishes the release with generated notes. If publishing is interrupted, check GitHub Releases for the draft and verify the tag before retrying.

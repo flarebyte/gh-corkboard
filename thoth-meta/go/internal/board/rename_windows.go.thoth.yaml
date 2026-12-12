@@ -1,9 +1,14 @@
 locator: internal/board/rename_windows.go
 meta:
   function_list:
+    - openChildForDelete
+    - renameChildExclusive
     - renameEntryExclusive
+    - validWindowsChild
+    - windowsError
   import_files_list:
     - golang.org/x/sys/windows
     - os
+    - path/filepath
     - unsafe
   language: go

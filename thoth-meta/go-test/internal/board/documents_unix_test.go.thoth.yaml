@@ -7,6 +7,5 @@ meta:
     - io
     - os
     - path/filepath
-    - strings
     - testing
   language: go

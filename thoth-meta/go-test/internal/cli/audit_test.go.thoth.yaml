@@ -1,0 +1,17 @@
+locator: internal/cli/audit_test.go
+meta:
+  function_list:
+    - TestAuditAppendFailurePreservesSave
+    - TestAuditDocumentLifecycle
+    - TestAuditOutputValidation
+    - runAudit
+  import_files_list:
+    - bytes
+    - encoding/csv
+    - github.com/flarebyte/gh-corkboard/internal/board
+    - os
+    - path/filepath
+    - slices
+    - strings
+    - testing
+  language: go

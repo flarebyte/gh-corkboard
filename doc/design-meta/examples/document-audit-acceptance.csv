@@ -1,0 +1,15 @@
+scenario,setup,expected
+lifecycle,A human creates and approves a document before an authorized agent deletes it.,Three rows retain the document UUID and the full principal for each operation. Delete retains the approved metadata.
+automatic-status,Patch an archived document without an explicit status.,Record update with archived → draft and status in changed_fields.
+body-only,Patch a draft with a changed body.,Record update with [] as changed_fields.
+no-op,Submit identical formatted body and metadata and then run index maintenance after a direct edit.,Neither the no-op nor the maintenance adds a row.
+failed-mutation,Use a stale revision or disallowed scope.,Leave the audit log unchanged.
+unicode,Replace é followed by a newline with an emoji followed by a newline.,Record two character edits. Create and delete count the full formatted body. A metadata-only update counts zero.
+budget,Change bodies that exceed the exact-diff budget or delete a document whose body cannot be read.,Record the event with an empty character count.
+append-recovery,Inject a partial write while appending after a successful catalog save.,Keep the saved change and restore the file to its former length. Diagnose append and any restoration failure.
+concurrency,Read from another Corkboard process while writers save changes.,The shared lock yields a complete snapshot of the append-only history.
+table,Read tied and out-of-order timestamps.,Sort newest first with stable ties and show readable status transitions and changed fields.
+csv,Read history written by Corkboard from a nested worktree directory.,Return the validated CSV bytes in the original file order.
+empty,Read a missing or header-only log in an initialized board.,Print the requested format headers with no data rows.
+invalid,Read a malformed row after a valid row or pass invalid arguments.,Emit a stderr diagnostic and exit nonzero with no report bytes.
+access,Read as an unregistered caller who can access the board files.,Return worktree-wide history including deleted documents.

@@ -19,8 +19,9 @@ import (
 )
 
 type Documents struct {
-	access  *Access
-	catalog catalog
+	access        *Access
+	catalog       catalog
+	writeAuditRow func(auditAppendFile, []byte) error
 }
 
 func WithDocuments(dir, actor string, edit bool, operation func(*Documents) error) error {
@@ -29,7 +30,7 @@ func WithDocuments(dir, actor string, edit bool, operation func(*Documents) erro
 		if err != nil {
 			return err
 		}
-		return operation(&Documents{access: a, catalog: cat})
+		return operation(&Documents{access: a, catalog: cat, writeAuditRow: appendAuditRow})
 	})
 }
 
@@ -157,7 +158,7 @@ func (d *Documents) Create(o CreateOptions, input []byte) (DocumentMetadata, err
 	if err := d.publishCatalog(next, encoded); err != nil {
 		return empty, fmt.Errorf("document %s was written but its index entry was not saved: %w", doc.ID, err)
 	}
-	return doc.metadata(), nil
+	return doc.metadata(), d.recordAudit("create", doc, "", "", auditBodyCount(formatted))
 }
 
 func (p accessPolicy) validateAssignee(id, scope string) error {
@@ -355,11 +356,12 @@ func (d *Documents) Delete(id string) error {
 		return fmt.Errorf("document %s is not a regular file", id)
 	}
 
+	count := auditDeletedBodyCount(scope, name)
 	if err := removeDocumentFile(scope, name); err != nil {
 		return err
 	}
 	if err := d.publishCatalog(next, encoded); err != nil {
 		return fmt.Errorf("document %s was removed but its index entry was not removed: %w", id, err)
 	}
-	return nil
+	return d.recordAudit("delete", doc, "", "", count)
 }

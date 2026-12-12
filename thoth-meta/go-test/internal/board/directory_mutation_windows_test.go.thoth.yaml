@@ -1,0 +1,8 @@
+locator: internal/board/directory_mutation_windows_test.go
+meta:
+  function_list:
+    - TestWindowsDirectoryRemovalLeavesRegularFile
+  import_files_list:
+    - os
+    - testing
+  language: go

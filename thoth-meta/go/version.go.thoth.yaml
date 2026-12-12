@@ -1,0 +1,9 @@
+locator: version.go
+meta:
+  function_list:
+    - readVersion
+  import_files_list:
+    - embed
+    - gopkg.in/yaml.v3
+    - strings
+  language: go

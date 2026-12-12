@@ -32,6 +32,19 @@ func withBoard(dir, actor string, edit bool, operation func(*Access) error) erro
 	if _, _, valid := principalParts(actor); !valid {
 		return errors.New("a registered --as <principal> is required")
 	}
+	return withLockedBoard(dir, edit, func(root, index *os.Root) error {
+		policy, err := loadAccess(index)
+		if err != nil {
+			return err
+		}
+		if policy.role(actor) == "" {
+			return fmt.Errorf("unregistered principal %q", actor)
+		}
+		return operation(&Access{root: root, index: index, policy: policy, actor: actor, edit: edit})
+	})
+}
+
+func withLockedBoard(dir string, edit bool, operation func(root, index *os.Root) error) error {
 	worktree, _, err := workspace(dir)
 	if err != nil {
 		return err
@@ -64,15 +77,7 @@ func withBoard(dir, actor string, edit bool, operation func(*Access) error) erro
 		return err
 	}
 
-	policy, err := loadAccess(index)
-	if err != nil {
-		return err
-	}
-	role := policy.role(actor)
-	if role == "" {
-		return fmt.Errorf("unregistered principal %q", actor)
-	}
-	return operation(&Access{root: root, index: index, policy: policy, actor: actor, edit: edit})
+	return operation(root, index)
 }
 
 type ScopePermissions struct {

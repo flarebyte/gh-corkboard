@@ -15,7 +15,7 @@ repository: {
 	homepage:      "https://github.com/flarebyte/gh-corkboard"
 	visibility:    "public"
 	template:      false
-	topics: ["gh-extension"]
+	topics: ["gh-extension", "flarebyte-tooling"]
 	labels: [
 		{name: "bug", color: "d73a4a", description: "Something isn't working"},
 		{name: "documentation", color: "0075ca", description: "Improvements or additions to documentation"},
@@ -58,6 +58,11 @@ build: {
 go: {
 	cacheDir:  "./.gocache"
 	toolchain: "auto"
+}
+
+e2e: {
+	runtime: "python3"
+	root:    "e2e"
 }
 
 devOutput: {
