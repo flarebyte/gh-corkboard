@@ -596,6 +596,18 @@ export const glyphExamples = {
 } as const;
 ```
 
+#### Audit dashboard keyboard shortcuts
+
+| action | applies_to | key |
+| --- | --- | --- |
+| Cycle topic visibility through all active and inactive | Topics section | `t` |
+| Cycle agent visibility through all active and inactive | Agents section | `a` |
+| Select previous or next document | Recent documents section | Up and Down |
+| Open the selected document preview | Recent documents section | Enter |
+| Clear the selected document | Dashboard | Esc |
+| Refresh the audit snapshot immediately | Dashboard | `r` |
+| Quit the dashboard | Dashboard | `q` |
+
 ### Document formatting
 
 #### Automatic formatting on write

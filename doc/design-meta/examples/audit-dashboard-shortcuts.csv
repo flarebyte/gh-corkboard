@@ -1,0 +1,8 @@
+key,action,applies_to
+`t`,Cycle topic visibility through all active and inactive,Topics section
+`a`,Cycle agent visibility through all active and inactive,Agents section
+Up and Down,Select previous or next document,Recent documents section
+Enter,Open the selected document preview,Recent documents section
+Esc,Clear the selected document,Dashboard
+`r`,Refresh the audit snapshot immediately,Dashboard
+`q`,Quit the dashboard,Dashboard
