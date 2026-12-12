@@ -1,0 +1,27 @@
+# Illustrative terminal dashboard rows. Activity glyphs encode scale bands,
+# not raw operation or character counts.
+dashboard:
+  activity_window: since_ui_launch
+  scale:
+    ranges:
+      - {min_inclusive: 0, max_exclusive: 2, display: "▁"}
+      - {min_inclusive: 2, max_exclusive: 3, display: "▂"}
+      - {min_inclusive: 3, max_exclusive: 5, display: "▃"}
+      - {min_inclusive: 5, max_exclusive: 8, display: "▄"}
+      - {min_inclusive: 8, max_exclusive: 13, display: "▅"}
+      - {min_inclusive: 13, max_exclusive: 21, display: "▆"}
+      - {min_inclusive: 21, max_exclusive: null, display: "▇"}
+  columns:
+    - topic_or_agent
+    - read_write_activity
+    - changed_character_activity
+  rows:
+    - topic_or_agent: topic:testing
+      read_write_activity: "▃"
+      changed_character_activity: "▅"
+    - topic_or_agent: agent:testing
+      read_write_activity: "▂"
+      changed_character_activity: "▄"
+    - topic_or_agent: topic:implementation
+      read_write_activity: "▁"
+      changed_character_activity: "▁"
