@@ -11,17 +11,18 @@ dashboard:
       - {min_inclusive: 8, max_exclusive: 13, display: "▅"}
       - {min_inclusive: 13, max_exclusive: 21, display: "▆"}
       - {min_inclusive: 21, max_exclusive: null, display: "▇"}
+  bucket_rule: choose_the_range_where_min_inclusive_lte_count_and_count_lt_max_exclusive
   columns:
     - topic_or_agent
-    - read_write_activity
+    - write_activity
     - changed_character_activity
   rows:
     - topic_or_agent: topic:testing
-      read_write_activity: "▃"
+      write_activity: "▃"
       changed_character_activity: "▅"
     - topic_or_agent: agent:testing
-      read_write_activity: "▂"
+      write_activity: "▂"
       changed_character_activity: "▄"
     - topic_or_agent: topic:implementation
-      read_write_activity: "▁"
+      write_activity: "▁"
       changed_character_activity: "▁"
