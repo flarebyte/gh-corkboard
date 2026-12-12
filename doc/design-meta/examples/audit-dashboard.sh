@@ -11,10 +11,10 @@ Agents (name · activity)
 
 Recent documents
 ─────────────────────────────────────────────────────
-Chars  Type  Title                         Latest agent
-▰▰▰▰   md    audit-dashboard               agent:implementation
-▰▰     csv   validation-cases              agent:testing
-▰      md    release-checklist              agent:thoth_meta
+Chars  Count  Type  Title                         Latest agent
+▰▰▰▰   ▃      md    audit-dashboard               agent:implementation
+▰▰     ▂      csv   validation-cases              agent:testing
+▰      ▁      md    release-checklist              agent:thoth_meta
 
 Selected document
 ─────────────────────────────────────────────────────
