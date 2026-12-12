@@ -527,6 +527,75 @@ Use a bounded preview of the selected document here.
 DASHBOARD
 ```
 
+#### Audit dashboard layout data
+
+```yaml
+# Illustrative terminal dashboard rows. Activity glyphs encode scale bands,
+# not raw operation or character counts.
+dashboard:
+  activity_window: since_ui_launch
+  scale:
+    ranges:
+      - {min_inclusive: 0, max_exclusive: 2, display: "▁"}
+      - {min_inclusive: 2, max_exclusive: 3, display: "▂"}
+      - {min_inclusive: 3, max_exclusive: 5, display: "▃"}
+      - {min_inclusive: 5, max_exclusive: 8, display: "▄"}
+      - {min_inclusive: 8, max_exclusive: 13, display: "▅"}
+      - {min_inclusive: 13, max_exclusive: 21, display: "▆"}
+      - {min_inclusive: 21, max_exclusive: null, display: "▇"}
+  bucket_rule: choose_the_range_where_min_inclusive_lte_count_and_count_lt_max_exclusive
+  columns:
+    - topic_or_agent
+    - write_activity
+    - changed_character_activity
+  rows:
+    - topic_or_agent: topic:testing
+      write_activity: "▃"
+      changed_character_activity: "▅"
+    - topic_or_agent: agent:testing
+      write_activity: "▂"
+      changed_character_activity: "▄"
+    - topic_or_agent: topic:implementation
+      write_activity: "▁"
+      changed_character_activity: "▁"
+```
+
+#### Audit activity scale type and examples
+
+```ts
+/** One inclusive lower bound and exclusive upper bound for a scale band. */
+export type ActivityScaleRange = {
+  minInclusive: number;
+  maxExclusive: number | null;
+  color: string;
+  display: string;
+};
+
+/** Scale thresholds are ordered, non-overlapping Fibonacci bands. */
+export type ActivityScale = ActivityScaleRange[];
+
+/**
+ * First implementation uses a hardcoded seven-band Fibonacci scale.
+ * The open final range includes all values from 21 onward.
+ */
+export const fibonacciActivityScale: ActivityScale = [
+  { minInclusive: 0, maxExclusive: 2, color: "muted", display: "▁" },
+  { minInclusive: 2, maxExclusive: 3, color: "blue", display: "▂" },
+  { minInclusive: 3, maxExclusive: 5, color: "cyan", display: "▃" },
+  { minInclusive: 5, maxExclusive: 8, color: "green", display: "▄" },
+  { minInclusive: 8, maxExclusive: 13, color: "yellow", display: "▅" },
+  { minInclusive: 13, maxExclusive: 21, color: "orange", display: "▆" },
+  { minInclusive: 21, maxExclusive: null, color: "red", display: "▇" },
+];
+
+/** Select one glyph or a repeated multi-character mark for a scale band. */
+export const glyphExamples = {
+  blocks: ["▁", "▂", "▃", "▄", "▅", "▆", "▇"],
+  dots: ["●", "●●", "●●●", "●●●●", "●●●●●", "●●●●●●", "●●●●●●●"],
+  bars: ["▰", "▰▰", "▰▰▰", "▰▰▰▰", "▰▰▰▰▰", "▰▰▰▰▰▰", "▰▰▰▰▰▰▰"],
+} as const;
+```
+
 ### Document formatting
 
 #### Automatic formatting on write
